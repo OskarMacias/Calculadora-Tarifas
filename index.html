@@ -1,1604 +1,965 @@
-```html
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Calculadora de Tarifas | Uber Macías</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
-    <!-- Phosphor Icons -->
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            cyan: '#00AEEF',
-                            cyanBright: '#00B4F0',
-                            red: '#E31B23',
-                            redDark: '#D91E2A',
-                            navyDeep: '#030816',
-                            navyBase: '#060D21',
-                            navyRoyal: '#0A193A',
-                            card: '#0B1630',
-                            elevated: '#0F1E42',
-                            whatsapp: '#25D366'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        /* Ocultar flechas en inputs numéricos */
-        input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        input[type="number"] {
-            -moz-appearance: textfield;
-        }
-        body {
-            background: radial-gradient(circle at top right, #0A193A 0%, #060D21 45%, #030816 100%);
-            color: #FFFFFF;
-            -webkit-tap-highlight-color: transparent;
-        }
-        /* Efecto de tarjetas translúcidas con borde luminoso azul cian */
-        .macias-card {
-            background: linear-gradient(160deg, rgba(15, 30, 66, 0.85) 0%, rgba(11, 22, 48, 0.92) 100%);
-            border: 1px solid rgba(0, 174, 239, 0.25);
-            box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.75), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
-            backdrop-filter: blur(10px);
-        }
-        /* Degradado metálico plateado/blanco para marca y monto total */
-        .metallic-text {
-            background: linear-gradient(180deg, #FFFFFF 20%, #CBD5E1 95%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        /* Resplandor de icono cian estilo banner */
-        .cyan-glow-icon {
-            box-shadow: 0 0 15px rgba(0, 174, 239, 0.35), inset 0 0 8px rgba(0, 174, 239, 0.2);
-        }
-        /* Scrollbar sutil */
-        .custom-scroll::-webkit-scrollbar {
-            width: 5px;
-            height: 5px;
-        }
-        .custom-scroll::-webkit-scrollbar-track {
-            background: #060D21;
-        }
-        .custom-scroll::-webkit-scrollbar-thumb {
-            background: rgba(0, 174, 239, 0.35);
-            border-radius: 9999px;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Calculadora de Tarifas - Uber Macías</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #0d2558 0%, #050d21 48%, #02050e 100%);
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 100vh;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .brand-card {
+      background: linear-gradient(160deg, rgba(13, 33, 74, 0.85) 0%, rgba(6, 15, 36, 0.94) 100%);
+      border: 1px solid rgba(0, 174, 239, 0.25);
+      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+    }
+    .brand-glow-active {
+      border-color: #00aeef !important;
+      background: linear-gradient(160deg, rgba(0, 174, 239, 0.22) 0%, rgba(10, 29, 68, 0.9) 100%) !important;
+      box-shadow: 0 0 20px rgba(0, 174, 239, 0.25), inset 0 1px 0 0 rgba(0, 174, 239, 0.4) !important;
+    }
+    .crimson-glow-active {
+      border-color: #e31b23 !important;
+      background: linear-gradient(160deg, rgba(227, 27, 35, 0.24) 0%, rgba(28, 10, 22, 0.92) 100%) !important;
+      box-shadow: 0 0 20px rgba(227, 27, 35, 0.25), inset 0 1px 0 0 rgba(227, 27, 35, 0.4) !important;
+    }
+    .silver-text {
+      background: linear-gradient(180deg, #ffffff 15%, #cbd5e1 65%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-[#00AEEF] selection:text-[#030816]">
+<body class="min-h-screen flex flex-col items-center justify-start p-4 pb-12">
 
-    <!-- Contenedor Principal Mobile-First -->
-    <div class="w-full max-w-md mx-auto px-4 pt-4 pb-10 flex-1 flex flex-col gap-4">
+  <div class="w-full max-w-md space-y-4">
+    <!-- Encabezado Corporativo Uber Macías -->
+    <header class="brand-card rounded-3xl p-4 relative overflow-hidden">
+      <div class="absolute -right-10 -top-10 w-36 h-36 bg-[#00aeef]/15 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="absolute -left-10 -bottom-10 w-32 h-32 bg-[#e31b23]/15 rounded-full blur-2xl pointer-events-none"></div>
 
-        <!-- Header / Encabezado Oficial con Identidad del Banner -->
-        <header class="macias-card rounded-2xl p-4 relative overflow-hidden">
-            <!-- Destellos de fondo estilo banner -->
-            <div class="absolute -left-10 -top-10 w-36 h-36 bg-[#00AEEF]/20 rounded-full blur-2xl pointer-events-none"></div>
-            <div class="absolute -right-8 -bottom-8 w-32 h-32 bg-[#0A193A] rounded-full blur-xl pointer-events-none"></div>
+      <div class="flex items-center justify-between gap-2 relative z-10">
+        <!-- Logotipo estilo Banner -->
+        <div class="flex items-center gap-2.5">
+          <div class="relative">
+            <svg viewBox="0 0 175 62" class="w-36 h-12 drop-shadow-[0_2px_10px_rgba(0,174,239,0.3)]">
+              <path d="M 18 14 Q 68 2 115 13" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M 42 15 Q 76 8 108 15" fill="none" stroke="#00aeef" stroke-width="2" stroke-linecap="round"/>
+              <text x="16" y="34" fill="#ffffff" font-family="Inter, sans-serif" font-weight="900" font-style="italic" font-size="22" letter-spacing="-0.5">Uber</text>
+              <text x="12" y="54" fill="#e2e8f0" font-family="Inter, sans-serif" font-weight="900" font-style="italic" font-size="22" letter-spacing="-0.5">Macías</text>
+              <g transform="translate(116, 4)">
+                <path d="M 15 0 C 6.7 0 0 6.7 0 15 C 0 25.5 15 39 15 39 C 15 39 30 25.5 30 15 C 30 6.7 23.3 0 15 0 Z" fill="#e31b23"/>
+                <circle cx="15" cy="14" r="5.5" fill="#060f24"/>
+                <path d="M 3 39 Q 15 44 27 38" fill="none" stroke="#00aeef" stroke-width="2.2" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </div>
+        </div>
 
-            <div class="flex items-start justify-between gap-2 relative z-10">
-                <!-- Logotipo Vectorial Uber Macías -->
-                <div class="flex flex-col">
-                    <div class="relative inline-block pr-7">
-                        <!-- Silueta aerodinámica superior blanca y azul cian -->
-                        <svg class="w-40 h-6 -mb-1.5" viewBox="0 0 220 34" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M8 26C42 8 104 4 166 19C145 14 96 10 42 25L8 26Z" fill="#FFFFFF"/>
-                            <path d="M58 14C102 6 154 10 198 25C165 18 118 13 78 17L58 14Z" fill="#00AEEF"/>
-                        </svg>
+        <!-- Reloj en vivo -->
+        <div class="text-right bg-[#040a18]/80 border border-[#00aeef]/30 px-3 py-1.5 rounded-2xl">
+          <div id="liveClock" class="text-sm font-extrabold text-[#00aeef] tabular-nums tracking-tight">--:--:--</div>
+          <div class="text-[9px] text-slate-400 uppercase tracking-widest font-bold">Hora Actual</div>
+        </div>
+      </div>
 
-                        <!-- Pin de ubicación rojo carmesí (#E31B23) a la derecha -->
-                        <div class="absolute right-0 top-0.5 drop-shadow-[0_2px_8px_rgba(227,27,35,0.65)]">
-                            <svg class="w-7 h-8" viewBox="0 0 32 38" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M16 0C7.163 0 0 7.163 0 16C0 26.5 16 38 16 38C16 38 32 26.5 32 16C32 7.163 24.837 0 16 0ZM16 21.5C12.962 21.5 10.5 19.038 10.5 16C10.5 12.962 12.962 10.5 16 10.5C19.038 10.5 21.5 12.962 21.5 16C21.5 19.038 19.038 21.5 16 21.5Z" fill="#E31B23"/>
-                            </svg>
-                        </div>
+      <div class="mt-2 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] relative z-10">
+        <span class="text-slate-200 font-semibold italic">Viaja seguro, <span class="text-[#00aeef] font-bold">llega tranquilo</span></span>
+        <span class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-300 bg-white/5 px-2 py-0.5 rounded-full border border-white/10">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#00aeef]"></span> Máx. 4 Pasajeros • A/C
+        </span>
+      </div>
+    </header>
 
-                        <!-- Nombre de marca estilo metálico inclinado -->
-                        <h1 class="text-2xl font-black italic tracking-tight metallic-text leading-none drop-shadow">
-                            Uber Macías
-                        </h1>
-                    </div>
-                    <p class="text-[11px] font-bold italic text-white/95 tracking-wide mt-1">
-                        Servicio de Transporte Privado
-                    </p>
-                </div>
+    <!-- Paso 1: Tipo de Servicio -->
+    <section class="brand-card rounded-3xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <label class="text-[11px] font-extrabold uppercase tracking-wider text-[#00aeef] flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#00aeef]"></span>
+          1. Tipo de Servicio
+        </label>
+        <span class="text-[10px] text-slate-400 font-medium">Agendados y Urgencias</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btnLocal" type="button" onclick="setServiceType('local')"
+          class="flex flex-col items-center justify-center p-3.5 rounded-2xl border border-slate-700/80 bg-[#050d21]/70 transition-all text-center brand-glow-active">
+          <div class="w-9 h-9 rounded-full bg-[#00aeef]/15 border border-[#00aeef]/40 flex items-center justify-center mb-1.5 text-[#00aeef]">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <span class="font-bold text-sm text-white">Servicio Local</span>
+          <span class="text-[11px] text-slate-300 mt-0.5">Base $80 • Redondeo $50</span>
+        </button>
 
-                <!-- Reloj en vivo -->
-                <div class="text-right bg-[#030816]/80 px-3 py-1.5 rounded-xl border border-[#00AEEF]/30 shrink-0">
-                    <div id="live-clock" class="text-sm font-extrabold text-[#00B4F0] tabular-nums">--:--:--</div>
-                    <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Hora Actual</div>
-                </div>
-            </div>
+        <button id="btnForaneo" type="button" onclick="setServiceType('foraneo')"
+          class="flex flex-col items-center justify-center p-3.5 rounded-2xl border border-slate-700/80 bg-[#050d21]/70 text-slate-400 transition-all text-center">
+          <div class="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mb-1.5 text-slate-300">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+            </svg>
+          </div>
+          <span class="font-bold text-sm text-white">Servicio Foráneo</span>
+          <span class="text-[11px] text-slate-300 mt-0.5">56 destinos o $14/km</span>
+        </button>
+      </div>
 
-            <!-- Barra inferior del Header: Lema + Unidad Climatizada -->
-            <div class="mt-3 pt-2.5 border-t border-[#00AEEF]/20 flex flex-wrap items-center justify-between gap-2 text-[11px] relative z-10">
-                <span class="font-bold italic text-white">
-                    Viaja seguro, llega <span class="text-[#00AEEF] font-extrabold">tranquilo</span>
-                </span>
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#030816]/90 border border-[#00AEEF]/40 text-[#00B4F0] font-bold text-[10px]">
-                    <i class="ph-fill ph-snowflake"></i>
-                    Máx. 4 Pasajeros • Unidad Climatizada
-                </span>
-            </div>
-        </header>
-
-        <!-- 1. Selector de Tipo de Servicio -->
-        <section class="macias-card rounded-2xl p-4">
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-3 flex items-center gap-1.5">
-                <i class="ph-fill ph-navigation-arrow text-[#00AEEF]"></i>
-                1. Tipo de Servicio
+      <!-- Panel de Destinos y Kilómetros (solo Foráneo) -->
+      <div id="kmContainer" class="hidden pt-2 border-t border-white/10 space-y-3">
+        <!-- Buscador de Destinos Frecuentes -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="destSearch" class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#e31b23]"></span>
+              Destino desde Villa Juárez (56 rutas)
             </label>
-            <div class="grid grid-cols-2 gap-3">
-                <button type="button" id="btn-local" onclick="setServiceType('local')"
-                    class="flex flex-col items-center justify-center p-3.5 rounded-xl border-2 transition-all duration-200 cursor-pointer bg-[#00AEEF]/15 border-[#00AEEF] text-white shadow-[0_0_20px_rgba(0,174,239,0.18)]">
-                    <div id="icon-wrap-local" class="w-10 h-10 rounded-full bg-[#00AEEF]/20 border border-[#00AEEF] cyan-glow-icon flex items-center justify-center mb-1.5">
-                        <i class="ph-fill ph-buildings text-xl text-[#00B4F0]" id="icon-local"></i>
-                    </div>
-                    <span class="font-extrabold text-sm">Servicio Local</span>
-                    <span class="text-[11px] text-sky-200 mt-0.5 font-medium">Base $80 • Redondeo $50</span>
-                </button>
-
-                <button type="button" id="btn-foraneo" onclick="setServiceType('foraneo')"
-                    class="flex flex-col items-center justify-center p-3.5 rounded-xl border-2 transition-all duration-200 cursor-pointer bg-[#060D21]/80 border-slate-800 text-slate-400 hover:border-[#00AEEF]/40">
-                    <div id="icon-wrap-foraneo" class="w-10 h-10 rounded-full bg-[#0B1630] border border-slate-700 flex items-center justify-center mb-1.5">
-                        <i class="ph-fill ph-road-horizon text-xl text-slate-400" id="icon-foraneo"></i>
-                    </div>
-                    <span class="font-extrabold text-sm">Servicio Foráneo</span>
-                    <span class="text-[11px] text-slate-400 mt-0.5">$14/km • Redondeo $50</span>
-                </button>
-            </div>
-
-            <!-- Panel Condicional: Destinos, Kilómetros y Redondeo (Solo Servicio Foráneo) -->
-            <div id="foraneo-panel" class="hidden mt-4 pt-4 border-t border-[#00AEEF]/20 space-y-4">
-
-                <!-- Buscador / Selector de Destinos desde Villa Juárez -->
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <label for="destination-input" class="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-1">
-                            <i class="ph-fill ph-map-pin text-[#E31B23] text-sm"></i>
-                            Destino (desde Villa Juárez)
-                        </label>
-                        <button type="button" onclick="openManageModal()"
-                            class="text-[11px] font-bold text-[#00B4F0] hover:text-white flex items-center gap-1 bg-[#00AEEF]/15 px-2.5 py-0.5 rounded-md border border-[#00AEEF]/35 transition">
-                            <i class="ph-bold ph-gear"></i>
-                            Gestionar (<span id="saved-count">0</span>)
-                        </button>
-                    </div>
-
-                    <!-- Campo de búsqueda / nombre de destino -->
-                    <div class="relative">
-                        <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[#00AEEF]"></i>
-                        <input type="text" id="destination-input"
-                            oninput="handleDestinationSearch(this.value)"
-                            onfocus="showDestinationDropdown()"
-                            placeholder="Buscar destino o escribir uno nuevo..."
-                            autocomplete="off"
-                            class="w-full h-12 pl-10 pr-10 bg-[#030816] border border-[#00AEEF]/35 rounded-xl text-sm font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-[#00AEEF] focus:ring-1 focus:ring-[#00AEEF]">
-                        <button type="button" id="btn-clear-dest" onclick="clearDestination()"
-                            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
-                            <i class="ph-bold ph-x-circle text-lg"></i>
-                        </button>
-                    </div>
-
-                    <!-- Chips rápidos de destinos frecuentes -->
-                    <div id="destination-chips" class="flex gap-1.5 overflow-x-auto custom-scroll py-2 mt-1">
-                        <!-- Se llena dinámicamente con JS -->
-                    </div>
-
-                    <!-- Lista desplegable filtrada al buscar -->
-                    <div id="destination-results" class="hidden mt-1 max-h-48 overflow-y-auto custom-scroll bg-[#030816] border border-[#00AEEF]/40 rounded-xl divide-y divide-slate-800/90 shadow-2xl">
-                        <!-- Se llena dinámicamente con JS -->
-                    </div>
-
-                    <!-- Botón dinámico para guardar un destino nuevo en localStorage -->
-                    <div id="save-new-dest-banner" class="hidden mt-2 p-2.5 rounded-xl bg-[#00AEEF]/15 border border-[#00AEEF]/40 flex flex-col gap-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="text-xs text-sky-100 leading-tight">
-                                ¿Guardar <strong id="save-dest-preview-name" class="text-white"></strong> (<span id="save-dest-preview-km" class="text-[#00B4F0] font-bold"></span> km)?
-                            </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <div class="relative flex items-center">
-                                    <span class="absolute left-2 text-[11px] font-bold text-[#00B4F0]">$</span>
-                                    <input type="number" id="save-dest-custom-price" placeholder="Tarifa" min="50" step="10"
-                                        class="w-20 pl-5 pr-1.5 py-1 rounded-lg bg-[#030816] border border-[#00AEEF]/45 text-xs font-extrabold text-white text-right focus:outline-none focus:border-[#00AEEF]">
-                                </div>
-                                <button type="button" onclick="saveCurrentDestination()"
-                                    class="px-3 py-1.5 rounded-lg bg-[#00AEEF] hover:bg-[#00B4F0] text-[#030816] font-extrabold text-xs flex items-center gap-1 transition active:scale-95">
-                                    <i class="ph-bold ph-bookmark-simple"></i>
-                                    Guardar
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Kilómetros del viaje -->
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <label for="km-input" class="text-xs font-bold uppercase tracking-wider text-slate-200">
-                            Distancia (Kilómetros)
-                        </label>
-                        <span id="rate-mode-badge" class="text-xs font-bold text-[#00B4F0] bg-[#00AEEF]/15 border border-[#00AEEF]/30 px-2 py-0.5 rounded-md">
-                            $14.00 / km
-                        </span>
-                    </div>
-
-                    <div class="relative flex items-center">
-                        <button type="button" onclick="adjustKm(-1)" aria-label="Restar 1 km"
-                            class="w-14 py-3 rounded-l-xl bg-[#0F1E42] border border-[#00AEEF]/35 flex items-center justify-center text-white active:bg-[#00AEEF]/30 text-xl font-bold">
-                            -
-                        </button>
-                        <input type="number" id="km-input" inputmode="decimal" min="1" step="0.1" value="24"
-                            oninput="handleManualKmChange()"
-                            class="w-full py-2.5 bg-[#030816] border-y border-[#00AEEF]/35 text-center text-2xl font-black text-white focus:outline-none focus:border-[#00AEEF] tabular-nums"
-                            placeholder="0">
-                        <span class="absolute right-16 text-xs font-bold text-[#00AEEF] pointer-events-none">KM</span>
-                        <button type="button" onclick="adjustKm(1)" aria-label="Sumar 1 km"
-                            class="w-14 py-3 rounded-r-xl bg-[#0F1E42] border border-[#00AEEF]/35 flex items-center justify-center text-white active:bg-[#00AEEF]/30 text-xl font-bold">
-                            +
-                        </button>
-                    </div>
-                </div>
-
-            </div>
-
-            </div>
-
-            <!-- Selector de Modo de Redondeo (Visible tanto en Servicio Local como Foráneo) -->
-            <div id="rounding-selector-panel" class="mt-4 pt-3.5 border-t border-[#00AEEF]/20">
-                <div class="flex items-center justify-between mb-2">
-                    <label class="text-xs font-bold uppercase tracking-wider text-slate-300">
-                        Modo de Redondeo
-                    </label>
-                    <span id="rounding-local-note" class="text-[10px] font-semibold text-[#00B4F0]">
-                        En turno día local es $80 exactos
-                    </span>
-                </div>
-                <div class="grid grid-cols-3 gap-2">
-                    <button type="button" id="round-nearest" onclick="setRoundingMode('nearest')"
-                        class="py-2 px-2 rounded-xl border text-center transition bg-[#00AEEF]/20 border-[#00AEEF] text-white">
-                        <div class="text-xs font-extrabold">Más cercano</div>
-                        <div class="text-[10px] text-[#00B4F0] font-semibold">Múltiplo $50 ⇅</div>
-                    </button>
-
-                    <button type="button" id="round-up" onclick="setRoundingMode('up')"
-                        class="py-2 px-2 rounded-xl border text-center transition bg-[#060D21] border-slate-800 text-slate-400 hover:border-[#00AEEF]/40">
-                        <div class="text-xs font-extrabold">Hacia arriba</div>
-                        <div class="text-[10px] text-slate-400">Múltiplo $50 ↑</div>
-                    </button>
-
-                    <button type="button" id="round-exact" onclick="setRoundingMode('exact')"
-                        class="py-2 px-2 rounded-xl border text-center transition bg-[#060D21] border-slate-800 text-slate-400 hover:border-[#00AEEF]/40">
-                        <div class="text-xs font-extrabold">Exacto</div>
-                        <div class="text-[10px] text-slate-400">Sin redondear</div>
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2. Selector de Horario / Turno -->
-        <section class="macias-card rounded-2xl p-4">
-            <div class="flex items-center justify-between mb-3">
-                <label class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                    <i class="ph-fill ph-clock text-[#00AEEF]"></i>
-                    2. Horario / Turno
-                </label>
-
-                <button type="button" id="btn-auto-time" onclick="enableAutoTime()"
-                    class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition bg-[#00AEEF]/20 text-[#00B4F0] border border-[#00AEEF]/45">
-                    <span class="w-2 h-2 rounded-full bg-[#00B4F0] animate-pulse"></span>
-                    Hora Actual (Auto)
-                </button>
-            </div>
-
-            <!-- Tarjetas de Turnos -->
-            <div class="grid grid-cols-3 gap-2">
-                <!-- Turno Día -->
-                <button type="button" id="shift-dia" onclick="selectManualShift('dia')"
-                    class="flex flex-col items-center p-2.5 rounded-xl border-2 text-center transition-all cursor-pointer bg-[#060D21]/80 border-slate-800 text-slate-400">
-                    <i class="ph-fill ph-sun text-xl mb-1 text-[#00B4F0]"></i>
-                    <span class="text-xs font-extrabold text-white">Día</span>
-                    <span class="text-[10px] text-slate-300 leading-tight mt-0.5">6:00am - 5:59pm</span>
-                    <span class="mt-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#00AEEF]/15 text-[#00B4F0] border border-[#00AEEF]/30">Normal (0%)</span>
-                </button>
-
-                <!-- Turno Nocturno -->
-                <button type="button" id="shift-nocturno" onclick="selectManualShift('nocturno')"
-                    class="flex flex-col items-center p-2.5 rounded-xl border-2 text-center transition-all cursor-pointer bg-[#060D21]/80 border-slate-800 text-slate-400">
-                    <i class="ph-fill ph-moon-stars text-xl mb-1 text-sky-300"></i>
-                    <span class="text-xs font-extrabold text-white">Nocturno</span>
-                    <span class="text-[10px] text-slate-300 leading-tight mt-0.5">6:00pm - 10:59pm</span>
-                    <span class="mt-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#E31B23]/20 text-rose-300 border border-[#E31B23]/40">+30%</span>
-                </button>
-
-                <!-- Turno Madrugada -->
-                <button type="button" id="shift-madrugada" onclick="selectManualShift('madrugada')"
-                    class="flex flex-col items-center p-2.5 rounded-xl border-2 text-center transition-all cursor-pointer bg-[#060D21]/80 border-slate-800 text-slate-400">
-                    <i class="ph-fill ph-sparkle text-xl mb-1 text-[#E31B23]"></i>
-                    <span class="text-xs font-extrabold text-white">Madrugada</span>
-                    <span class="text-[10px] text-slate-300 leading-tight mt-0.5">11:00pm - 5:59am</span>
-                    <span class="mt-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#E31B23]/25 text-white border border-[#E31B23]/60">+60%</span>
-                </button>
-            </div>
-
-            <!-- Selector de hora específica opcional -->
-            <div class="mt-3 pt-3 border-t border-[#00AEEF]/20 flex items-center justify-between">
-                <span class="text-xs text-slate-300">O probar hora exacta:</span>
-                <input type="time" id="custom-time-input" onchange="handleCustomTimeInput(this.value)"
-                    class="bg-[#030816] border border-[#00AEEF]/35 rounded-lg px-2.5 py-1 text-xs font-bold text-white focus:outline-none focus:border-[#00AEEF]">
-            </div>
-        </section>
-
-        <!-- 3. Resultado Total y Desglose -->
-        <section class="macias-card rounded-2xl p-5 relative overflow-hidden border-[#00AEEF]/50">
-            <!-- Resplandor azul cian estilo faros -->
-            <div class="absolute -right-10 -top-10 w-36 h-36 bg-[#00AEEF]/20 rounded-full blur-2xl pointer-events-none"></div>
-            <div class="absolute -left-10 -bottom-10 w-28 h-28 bg-[#E31B23]/10 rounded-full blur-2xl pointer-events-none"></div>
-
-            <div class="flex items-center justify-between mb-1 relative z-10">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Total a Cobrar</span>
-                <span id="badge-shift-active" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#00AEEF]/20 text-[#00B4F0] border border-[#00AEEF]/40">
-                    Turno Día (+0%)
-                </span>
-            </div>
-
-            <!-- Destino seleccionado badge -->
-            <div id="selected-destination-badge" class="hidden mt-1.5 flex flex-wrap items-center gap-1.5 relative z-10">
-                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#030816]/90 border border-[#00AEEF]/35 px-2.5 py-1 rounded-lg">
-                    <i class="ph-fill ph-map-pin text-[#E31B23]"></i>
-                    <span id="selected-destination-label">Villa Juárez → Destino</span>
-                </span>
-                <span id="registered-fare-badge" class="hidden inline-flex items-center gap-1 text-[11px] font-extrabold text-[#25D366] bg-[#25D366]/15 border border-[#25D366]/45 px-2.5 py-1 rounded-lg">
-                    <i class="ph-fill ph-seal-check"></i>
-                    <span id="registered-fare-badge-text">Destino Registrado (Tarifa Fija)</span>
-                </span>
-            </div>
-
-            <!-- Precio Principal con degradado metálico -->
-            <div class="flex items-baseline gap-1.5 my-2 relative z-10">
-                <span class="text-2xl font-black text-[#00AEEF]">$</span>
-                <span id="total-price" class="text-5xl font-black tracking-tight metallic-text tabular-nums">80</span>
-                <span class="text-sm font-extrabold text-slate-300">MXN</span>
-            </div>
-
-            <!-- Desglose paso a paso -->
-            <div class="mt-3 pt-3 border-t border-[#00AEEF]/20 space-y-2 text-xs relative z-10">
-                <div class="flex justify-between text-slate-200">
-                    <span id="breakdown-base-label">Tarifa base (Servicio Local):</span>
-                    <span id="breakdown-base-val" class="font-bold text-white tabular-nums">$80.00</span>
-                </div>
-
-                <div class="flex justify-between text-slate-200">
-                    <span id="breakdown-surcharge-label">Recargo por horario (0%):</span>
-                    <span id="breakdown-surcharge-val" class="font-bold text-[#00B4F0] tabular-nums">+$0.00</span>
-                </div>
-
-                <!-- Subtotal antes de redondeo (solo Foráneo) -->
-                <div id="breakdown-subtotal-row" class="hidden flex justify-between text-slate-300">
-                    <span>Subtotal antes de redondeo:</span>
-                    <span id="breakdown-subtotal-val" class="font-semibold text-white tabular-nums">$0.00</span>
-                </div>
-
-                <!-- Ajuste de redondeo (solo Foráneo) -->
-                <div id="breakdown-rounding-row" class="hidden flex justify-between text-slate-300">
-                    <span id="breakdown-rounding-label">Ajuste redondeo ($50 más cercano):</span>
-                    <span id="breakdown-rounding-val" class="font-bold text-[#00B4F0] tabular-nums">$0.00</span>
-                </div>
-            </div>
-
-            <!-- Botón Principal Verde WhatsApp estilo Banner (667 233 7885) -->
-            <button type="button" onclick="copyQuoteToClipboard()"
-                class="mt-5 w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#22C55E] to-[#25D366] hover:brightness-110 active:scale-[0.99] text-[#030816] font-black text-sm flex items-center justify-center gap-2 shadow-[0_6px_22px_rgba(37,211,102,0.35)] transition-all cursor-pointer relative z-10">
-                <i class="ph-fill ph-whatsapp-logo text-2xl"></i>
-                <span id="btn-copy-text">Copiar Cotización para WhatsApp</span>
+            <button type="button" onclick="openManageModal()"
+              class="text-[11px] font-semibold text-[#00aeef] hover:text-sky-300 underline underline-offset-2">
+              Gestionar rutas
             </button>
+          </div>
 
-            <!-- Pie de tarjeta con teléfono oficial -->
-            <div class="mt-3 pt-2.5 border-t border-[#00AEEF]/15 flex items-center justify-between text-[11px] text-slate-300 relative z-10">
-                <span class="flex items-center gap-1 font-semibold">
-                    <i class="ph-fill ph-shield-check text-[#00AEEF]"></i>
-                    Seguridad y confianza
-                </span>
-                <a href="https://wa.me/526672337885" target="_blank" rel="noopener noreferrer"
-                    class="font-black text-white hover:text-[#25D366] transition flex items-center gap-1 tracking-wide">
-                    <i class="ph-fill ph-phone-call text-[#25D366]"></i>
-                    667 233 7885
-                </a>
-            </div>
-        </section>
+          <div class="relative">
+            <input id="destSearch" type="text" placeholder="Buscar destino (ej. Aeropuerto, Centro, Altata...)"
+              oninput="handleSearchInput(this.value)"
+              class="w-full bg-[#040a18] border border-slate-700 focus:border-[#00aeef] rounded-xl pl-9 pr-9 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition-colors" />
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#00aeef] absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <button id="clearSearchBtn" type="button" onclick="clearDestination()" class="hidden absolute right-2.5 top-2.5 text-slate-400 hover:text-white p-0.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
 
-    </div>
-
-    <!-- Modal de Gestión de Destinos Guardados -->
-    <div id="manage-modal" class="hidden fixed inset-0 z-50 bg-[#030816]/85 backdrop-blur-md flex items-end sm:items-center justify-center p-4">
-        <div class="macias-card border-[#00AEEF]/45 w-full max-w-md rounded-2xl p-5 shadow-2xl max-h-[85vh] flex flex-col">
-            <div class="flex items-center justify-between pb-3 border-b border-[#00AEEF]/20">
-                <div>
-                    <h2 class="text-base font-extrabold text-white flex items-center gap-1.5">
-                        <i class="ph-fill ph-map-pin text-[#E31B23]"></i>
-                        Destinos Frecuentes
-                    </h2>
-                    <p class="text-xs text-slate-300">Desde Villa Juárez • Guardados en tu dispositivo</p>
-                </div>
-                <button type="button" onclick="closeManageModal()" class="p-2 rounded-xl bg-[#0F1E42] border border-[#00AEEF]/30 text-slate-200 hover:text-white">
-                    <i class="ph-bold ph-x text-lg"></i>
-                </button>
-            </div>
-
-            <!-- Formulario rápido para agregar destino -->
-            <div class="mt-3 p-3 rounded-xl bg-[#030816]/90 border border-[#00AEEF]/25 space-y-2">
-                <div class="text-xs font-bold text-[#00B4F0]">Agregar o actualizar destino</div>
-                <div class="flex flex-col sm:flex-row gap-2">
-                    <input type="text" id="modal-new-name" placeholder="Nombre (ej. Aeropuerto)"
-                        class="flex-1 px-3 py-2 rounded-lg bg-[#0B1630] border border-[#00AEEF]/30 text-xs text-white focus:outline-none focus:border-[#00AEEF]">
-                    <div class="flex gap-2">
-                        <input type="number" id="modal-new-km" placeholder="Km" min="0.5" step="0.1"
-                            class="w-20 px-2.5 py-2 rounded-lg bg-[#0B1630] border border-[#00AEEF]/30 text-xs text-white text-center font-bold focus:outline-none focus:border-[#00AEEF]">
-                        <input type="number" id="modal-new-price" placeholder="$ Base" min="50" step="10"
-                            class="w-24 px-2.5 py-2 rounded-lg bg-[#0B1630] border border-[#00AEEF]/30 text-xs text-[#25D366] text-center font-extrabold focus:outline-none focus:border-[#00AEEF]">
-                        <button type="button" onclick="addDestinationFromModal()"
-                            class="px-3.5 py-2 rounded-lg bg-[#00AEEF] hover:bg-[#00B4F0] text-[#030816] font-black text-sm">
-                            +
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Lista de destinos guardados -->
-            <div id="modal-destinations-list" class="mt-3 flex-1 overflow-y-auto custom-scroll divide-y divide-[#00AEEF]/15 pr-1">
-                <!-- Renderizado por JS -->
-            </div>
-
-            <!-- Pie del Modal -->
-            <div class="mt-4 pt-3 border-t border-[#00AEEF]/20 flex items-center justify-between gap-2">
-                <button type="button" onclick="resetDefaultDestinations()"
-                    class="text-xs font-semibold text-slate-400 hover:text-[#E31B23] transition">
-                    Restablecer predeterminados
-                </button>
-                <button type="button" onclick="closeManageModal()"
-                    class="px-4 py-2 rounded-xl bg-[#00AEEF] hover:bg-[#00B4F0] text-xs font-extrabold text-[#030816]">
-                    Listo
-                </button>
-            </div>
+          <!-- Lista Horizontal de Destinos Frecuentes -->
+          <div id="presetChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 pt-0.5"></div>
         </div>
-    </div>
 
-    <!-- Notificación Toast Flotante -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-4">
-        <div class="bg-[#0B1630] text-white px-4 py-3 rounded-xl shadow-[0_10px_25px_rgba(0,0,0,0.85)] flex items-center gap-2.5 text-sm font-bold border border-[#25D366] whitespace-nowrap">
-            <i class="ph-fill ph-check-circle text-xl text-[#25D366]"></i>
-            <span id="toast-message">¡Cotización copiada!</span>
+        <!-- Insignia de Destino Registrado con Tarifa Fija -->
+        <div id="registeredBadge" class="hidden bg-emerald-500/15 border border-emerald-400/40 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span class="text-emerald-200 font-semibold">Destino Registrado • Tarifa base día:</span>
+          </div>
+          <span id="registeredBaseText" class="font-extrabold text-emerald-300 tabular-nums">$0</span>
         </div>
+
+        <!-- Kilómetros del recorrido -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="kmInput" class="text-xs font-medium text-slate-300">Distancia (km)</label>
+            <span id="rateTypeHint" class="text-[11px] font-semibold text-[#00aeef]">$14.00 MXN / km</span>
+          </div>
+          <div class="relative flex items-center">
+            <input id="kmInput" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ej. 28"
+              oninput="handleManualKmInput()"
+              class="w-full bg-[#040a18] border border-slate-700 focus:border-[#00aeef] rounded-2xl px-4 py-3 text-xl font-bold text-white placeholder-slate-600 outline-none transition-colors pr-14" />
+            <span class="absolute right-4 text-sm font-bold text-slate-400">KM</span>
+          </div>
+        </div>
+
+        <!-- Botón rápido para guardar destino nuevo -->
+        <div id="saveNewBanner" class="hidden bg-[#00aeef]/10 border border-[#00aeef]/30 rounded-2xl p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs text-sky-200 leading-tight">
+              ¿Guardar <strong id="saveNewNamePreview" class="text-white">este destino</strong> (<span id="saveNewKmPreview">0</span> km)?
+            </div>
+            <button type="button" onclick="saveCurrentAsPreset()"
+              class="shrink-0 bg-[#00aeef] hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl transition-colors">
+              + Guardar
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="customBasePriceInput" class="text-[11px] text-slate-300 shrink-0">Tarifa fija día (opcional):</label>
+            <input id="customBasePriceInput" type="number" inputmode="numeric" step="10" placeholder="Auto ($14/km)"
+              class="w-full bg-[#040a18] border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white placeholder-slate-500 outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Selector de Modo de Redondeo (Aplica tanto a Local como Foráneo) -->
+      <div class="pt-2 border-t border-white/10 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Modo de Redondeo</span>
+          <span id="roundingHint" class="text-[10px] text-[#00aeef] font-medium">Múltiplos de $50 MXN</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 bg-[#040a18] p-1 rounded-xl border border-slate-800">
+          <button type="button" id="roundNearest" onclick="setRoundingMode('nearest')"
+            class="py-1.5 px-2 rounded-lg text-[11px] font-bold bg-[#00aeef] text-slate-950 transition-all">
+            Más cercano
+            <span class="block text-[9px] font-semibold opacity-80">Múltiplo $50 ±</span>
+          </button>
+          <button type="button" id="roundUp" onclick="setRoundingMode('up')"
+            class="py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-all">
+            Hacia arriba
+            <span class="block text-[9px] font-normal opacity-75">Múltiplo $50 ↑</span>
+          </button>
+          <button type="button" id="roundExact" onclick="setRoundingMode('exact')"
+            class="py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-all">
+            Exacto
+            <span class="block text-[9px] font-normal opacity-75">Sin redondear</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Paso 2: Horario / Turno -->
+    <section class="brand-card rounded-3xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <label class="text-[11px] font-extrabold uppercase tracking-wider text-[#00aeef] flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#00aeef]"></span>
+          2. Horario / Turno
+        </label>
+        <button id="btnAutoTime" type="button" onclick="enableAutoTime()"
+          class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#00aeef]/15 text-[#00aeef] border border-[#00aeef]/40 transition-all">
+          ● Hora Actual (Auto)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button id="shiftDia" type="button" onclick="selectManualShift('dia')"
+          class="flex flex-col items-center p-2.5 rounded-2xl border border-slate-700/80 bg-[#050d21]/70 text-center transition-all">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#00aeef] mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <span class="text-xs font-bold text-white">Día</span>
+          <span class="text-[10px] text-slate-400 mt-0.5 leading-tight">6:00am - 5:59pm</span>
+          <span class="mt-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#00aeef]/20 text-[#00aeef]">Normal (0%)</span>
+        </button>
+
+        <button id="shiftNocturno" type="button" onclick="selectManualShift('nocturno')"
+          class="flex flex-col items-center p-2.5 rounded-2xl border border-slate-700/80 bg-[#050d21]/70 text-center transition-all">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-sky-300 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <span class="text-xs font-bold text-white">Nocturno</span>
+          <span class="text-[10px] text-slate-400 mt-0.5 leading-tight">6:00pm - 10:59pm</span>
+          <span class="mt-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#e31b23]/20 text-[#ff6b72]">+30%</span>
+        </button>
+
+        <button id="shiftMadrugada" type="button" onclick="selectManualShift('madrugada')"
+          class="flex flex-col items-center p-2.5 rounded-2xl border border-slate-700/80 bg-[#050d21]/70 text-center transition-all">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#e31b23] mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+          </svg>
+          <span class="text-xs font-bold text-white">Madrugada</span>
+          <span class="text-[10px] text-slate-400 mt-0.5 leading-tight">11:00pm - 5:59am</span>
+          <span class="mt-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#e31b23]/25 text-[#ff6b72]">+60%</span>
+        </button>
+      </div>
+
+      <!-- Selector de hora personalizada -->
+      <div class="pt-1 flex items-center justify-between gap-2">
+        <label for="customTimeInput" class="text-xs text-slate-400">O programar hora exacta:</label>
+        <input id="customTimeInput" type="time" onchange="setCustomTime(this.value)"
+          class="bg-[#040a18] border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-white outline-none focus:border-[#00aeef]" />
+      </div>
+    </section>
+
+    <!-- Resultado Principal -->
+    <section class="brand-card rounded-3xl p-5 shadow-2xl space-y-4 relative overflow-hidden">
+      <div class="absolute -right-12 -bottom-12 w-40 h-40 bg-[#00aeef]/10 rounded-full blur-2xl pointer-events-none"></div>
+
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Total a Cobrar</span>
+        <span id="activeShiftBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#00aeef]/15 text-[#00aeef] border border-[#00aeef]/30">
+          Turno Día (+0%)
+        </span>
+      </div>
+
+      <div class="flex items-baseline gap-2">
+        <span class="text-3xl font-extrabold text-[#00aeef]">$</span>
+        <span id="totalPrice" class="text-6xl font-black tracking-tight silver-text tabular-nums">80</span>
+        <span class="text-sm font-bold text-slate-400">MXN</span>
+      </div>
+
+      <!-- Desglose -->
+      <div class="bg-[#040a18]/80 rounded-2xl p-3.5 space-y-2 border border-white/10 text-xs">
+        <div id="routeSummaryRow" class="hidden justify-between text-sky-200 pb-1.5 border-b border-white/10">
+          <span>Ruta:</span>
+          <span id="routeSummaryText" class="font-bold text-white text-right">Villa Juárez → Destino</span>
+        </div>
+        <div class="flex justify-between text-slate-300">
+          <span id="baseLabel">Tarifa base (Servicio Local):</span>
+          <span id="baseAmount" class="font-semibold text-white tabular-nums">$80.00</span>
+        </div>
+        <div class="flex justify-between text-slate-300">
+          <span id="surchargeLabel">Recargo por horario (0%):</span>
+          <span id="surchargeAmount" class="font-semibold text-[#ff6b72] tabular-nums">+$0.00</span>
+        </div>
+        <div id="subtotalRow" class="hidden justify-between text-slate-400">
+          <span>Subtotal antes de redondeo:</span>
+          <span id="subtotalAmount" class="font-medium tabular-nums">$0.00</span>
+        </div>
+        <div id="roundingRow" class="hidden justify-between text-slate-300 pt-1.5 border-t border-white/10">
+          <span id="roundingLabel">Ajuste redondeo ($50):</span>
+          <span id="roundingAmount" class="font-semibold text-[#00aeef] tabular-nums">+$0.00</span>
+        </div>
+      </div>
+
+      <!-- Botón WhatsApp -->
+      <button type="button" onclick="copyQuote()"
+        class="w-full py-3.5 px-4 rounded-2xl bg-[#25d366] hover:bg-[#20bd5a] active:scale-[0.99] text-slate-950 font-extrabold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#25d366]/20">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 fill-current" viewBox="0 0 24 24">
+          <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+        </svg>
+        <span id="copyBtnText">Copiar Cotización para WhatsApp</span>
+      </button>
+
+      <!-- Pie de contacto -->
+      <div class="pt-1 flex items-center justify-between text-[11px] text-slate-400 border-t border-white/10">
+        <span class="flex items-center gap-1.5 font-medium">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-[#00aeef]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          Seguridad y confianza
+        </span>
+        <a href="https://wa.me/526672337885" target="_blank" class="font-bold text-slate-200 hover:text-[#25d366] transition-colors flex items-center gap-1">
+          <span class="text-[#25d366]">📞</span> 667 233 7885
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal para Gestionar Destinos -->
+  <div id="manageModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="brand-card rounded-3xl w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-white">Destinos desde Villa Juárez</h2>
+          <p class="text-[11px] text-slate-400">Tarifas registradas y rutas personalizadas</p>
+        </div>
+        <button type="button" onclick="closeManageModal()" class="p-1.5 rounded-xl bg-white/5 text-slate-300 hover:text-white">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Agregar nuevo destino -->
+      <div class="p-4 bg-[#040a18]/90 border-b border-white/10 space-y-2">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#00aeef]">Agregar nuevo destino</div>
+        <div class="grid grid-cols-12 gap-2">
+          <input id="modalNewName" type="text" placeholder="Nombre del lugar"
+            class="col-span-6 bg-[#07132c] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-[#00aeef]" />
+          <input id="modalNewKm" type="number" inputmode="decimal" step="0.1" placeholder="Km"
+            class="col-span-3 bg-[#07132c] border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-[#00aeef]" />
+          <input id="modalNewPrice" type="number" inputmode="numeric" step="10" placeholder="$ Día"
+            class="col-span-3 bg-[#07132c] border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-[#00aeef]" />
+        </div>
+        <button type="button" onclick="addDestinationFromModal()"
+          class="w-full py-2 rounded-xl bg-[#00aeef] hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition-colors">
+          + Agregar Ruta
+        </button>
+      </div>
+
+      <!-- Lista de destinos guardados -->
+      <div id="manageList" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
+
+      <div class="p-3 border-t border-white/10 flex justify-between items-center bg-[#040a18]">
+        <button type="button" onclick="resetDefaultDestinations()" class="text-[11px] text-slate-400 hover:text-[#ff6b72] underline">
+          Restaurar 56 originales
+        </button>
+        <button type="button" onclick="closeManageModal()" class="px-4 py-1.5 rounded-xl bg-white/10 text-xs font-bold text-white">
+          Listo
+        </button>
+      </div>
     </div>
+  </div>
 
-    <!-- Lógica de la Aplicación -->
-    <script>
-        const STORAGE_KEY = 'uber_macias_destinos_v2';
+  <script>
+    const LOCAL_BASE = 80;
+    const KM_RATE = 14;
+    const STORAGE_KEY = 'uber_macias_destinos_v2';
 
-        // Catálogo oficial predeterminado desde Villa Juárez (56 destinos en orden alfabético)
-        const DEFAULT_DESTINATIONS = [
-            { name: 'Aeropuerto', km: 24, basePrice: 350 },
-            { name: 'Aguaruto', km: 18, basePrice: 300 },
-            { name: 'Altata Malecón', km: 54, basePrice: 750 },
-            { name: 'Altata Playa', km: 61, basePrice: 850 },
-            { name: 'Alturas del Sur', km: 30, basePrice: 400 },
-            { name: 'Bacurimí', km: 27, basePrice: 400 },
-            { name: 'Balbuena', km: 12, basePrice: 150 },
-            { name: 'Barrancos', km: 22, basePrice: 300 },
-            { name: 'Campo Chaparral', km: 12, basePrice: 200 },
-            { name: 'Campo Clouthier', km: 10, basePrice: 150 },
-            { name: 'Campo El Huarache', km: 6.6, basePrice: 100 },
-            { name: 'Campo La Flor', km: 6, basePrice: 100 },
-            { name: 'Campo Nogalitos', km: 10, basePrice: 200 },
-            { name: 'Campo Paralelo 38', km: 12, basePrice: 150 },
-            { name: 'Campo Pénjamo', km: 12, basePrice: 150 },
-            { name: 'Campo Pía', km: 13, basePrice: 200 },
-            { name: 'Campo Porvenir', km: 6.5, basePrice: 150 },
-            { name: 'Campo Santa Teresa', km: 6, basePrice: 100 },
-            { name: 'Campo Victoria', km: 8.7, basePrice: 100 },
-            { name: 'Central Culiacán', km: 26, basePrice: 350 },
-            { name: 'Centro Culiacán', km: 30, basePrice: 400 },
-            { name: 'Cerrucho', km: 6.8, basePrice: 100 },
-            { name: 'Culiacancito', km: 33, basePrice: 450 },
-            { name: 'El Castillo', km: 33, basePrice: 450 },
-            { name: 'El Diez', km: 17, basePrice: 250 },
-            { name: 'El Molino', km: 28, basePrice: 400 },
-            { name: 'El Quemadito', km: 15, basePrice: 200 },
-            { name: 'Eldorado', km: 52, basePrice: 750 },
-            { name: 'Explanada', km: 22, basePrice: 300 },
-            { name: 'Ferrominio', km: 7, basePrice: 100 },
-            { name: 'Forum', km: 30, basePrice: 400 },
-            { name: 'Hospital Civil', km: 31, basePrice: 450 },
-            { name: 'Hospital Costa Rica', km: 24, basePrice: 400 },
-            { name: 'Hospital de la Mujer', km: 25, basePrice: 350 },
-            { name: 'Hospital General', km: 33, basePrice: 500 },
-            { name: 'Hospital Pediátrico', km: 28, basePrice: 400 },
-            { name: 'Humaya', km: 31, basePrice: 450 },
-            { name: 'IMSS Tomateros', km: 32, basePrice: 400 },
-            { name: 'Jardín Botánico', km: 33, basePrice: 450 },
-            { name: 'La 20', km: 10, basePrice: 150 },
-            { name: 'La 50', km: 14, basePrice: 200 },
-            { name: 'La Palma', km: 36, basePrice: 500 },
-            { name: 'La Platanera', km: 25, basePrice: 350 },
-            { name: 'Las Bebelamas de Sataya', km: 22, basePrice: 300 },
-            { name: 'Las Puentes', km: 15, basePrice: 200 },
-            { name: 'Las Quintas', km: 32, basePrice: 450 },
-            { name: 'Ley del Valle', km: 23, basePrice: 300 },
-            { name: 'Los Huizaches', km: 28, basePrice: 400 },
-            { name: 'Navolato', km: 26, basePrice: 350 },
-            { name: 'Plaza Sendero', km: 30, basePrice: 400 },
-            { name: 'San Isidro', km: 28, basePrice: 400 },
-            { name: 'San Pedro', km: 15, basePrice: 200 },
-            { name: 'Sataya', km: 19, basePrice: 250 },
-            { name: 'UAdeO', km: 28, basePrice: 400 },
-            { name: 'Valle Alto', km: 28, basePrice: 400 },
-            { name: 'Villamoros', km: 15, basePrice: 200 }
-        ];
+    const DEFAULT_DESTINATIONS = [
+      { name: 'Aeropuerto', km: 24, basePrice: 350 },
+      { name: 'Aguaruto', km: 18, basePrice: 300 },
+      { name: 'Altata Malecón', km: 54, basePrice: 750 },
+      { name: 'Altata Playa', km: 61, basePrice: 850 },
+      { name: 'Alturas del Sur', km: 30, basePrice: 400 },
+      { name: 'Bacurimí', km: 27, basePrice: 400 },
+      { name: 'Balbuena', km: 12, basePrice: 150 },
+      { name: 'Barrancos', km: 22, basePrice: 300 },
+      { name: 'Campo Chaparral', km: 12, basePrice: 200 },
+      { name: 'Campo Clouthier', km: 10, basePrice: 150 },
+      { name: 'Campo El Huarache', km: 6.6, basePrice: 100 },
+      { name: 'Campo La Flor', km: 6, basePrice: 100 },
+      { name: 'Campo Nogalitos', km: 10, basePrice: 200 },
+      { name: 'Campo Paralelo 38', km: 12, basePrice: 150 },
+      { name: 'Campo Pénjamo', km: 12, basePrice: 150 },
+      { name: 'Campo Pía', km: 13, basePrice: 200 },
+      { name: 'Campo Porvenir', km: 6.5, basePrice: 150 },
+      { name: 'Campo Santa Teresa', km: 6, basePrice: 100 },
+      { name: 'Campo Victoria', km: 8.7, basePrice: 100 },
+      { name: 'Central Culiacán', km: 26, basePrice: 350 },
+      { name: 'Centro Culiacán', km: 30, basePrice: 400 },
+      { name: 'Cerrucho', km: 6.8, basePrice: 100 },
+      { name: 'Culiacancito', km: 33, basePrice: 450 },
+      { name: 'El Castillo', km: 33, basePrice: 450 },
+      { name: 'El Diez', km: 17, basePrice: 250 },
+      { name: 'El Molino', km: 28, basePrice: 400 },
+      { name: 'El Quemadito', km: 15, basePrice: 200 },
+      { name: 'Eldorado', km: 52, basePrice: 750 },
+      { name: 'Explanada', km: 22, basePrice: 300 },
+      { name: 'Ferrominio', km: 7, basePrice: 100 },
+      { name: 'Forum', km: 30, basePrice: 400 },
+      { name: 'Hospital Civil', km: 31, basePrice: 450 },
+      { name: 'Hospital Costa Rica', km: 24, basePrice: 400 },
+      { name: 'Hospital de la Mujer', km: 25, basePrice: 350 },
+      { name: 'Hospital General', km: 33, basePrice: 500 },
+      { name: 'Hospital Pediátrico', km: 28, basePrice: 400 },
+      { name: 'Humaya', km: 31, basePrice: 450 },
+      { name: 'IMSS Tomateros', km: 32, basePrice: 400 },
+      { name: 'Jardín Botánico', km: 33, basePrice: 450 },
+      { name: 'La 20', km: 10, basePrice: 150 },
+      { name: 'La 50', km: 14, basePrice: 200 },
+      { name: 'La Palma', km: 36, basePrice: 500 },
+      { name: 'La Platanera', km: 25, basePrice: 350 },
+      { name: 'Las Bebelamas de Sataya', km: 22, basePrice: 300 },
+      { name: 'Las Puentes', km: 15, basePrice: 200 },
+      { name: 'Las Quintas', km: 32, basePrice: 450 },
+      { name: 'Ley del Valle', km: 23, basePrice: 300 },
+      { name: 'Los Huizaches', km: 28, basePrice: 400 },
+      { name: 'Navolato', km: 26, basePrice: 350 },
+      { name: 'Plaza Sendero', km: 30, basePrice: 400 },
+      { name: 'San Isidro', km: 28, basePrice: 400 },
+      { name: 'San Pedro', km: 15, basePrice: 200 },
+      { name: 'Sataya', km: 19, basePrice: 250 },
+      { name: 'UAdeO', km: 28, basePrice: 400 },
+      { name: 'Valle Alto', km: 28, basePrice: 400 },
+      { name: 'Villamoros', km: 15, basePrice: 200 }
+    ];
 
-        // Estado global
-        const state = {
-            serviceType: 'local',          // 'local' | 'foraneo'
-            roundingMode: 'nearest',       // 'nearest' | 'up' | 'exact'
-            isAutoTime: true,
-            currentShift: 'dia',           // 'dia' | 'nocturno' | 'madrugada'
-            km: 24,
-            selectedDestination: '',
-            registeredBasePrice: null,     // Tarifa fija registrada si coincide con destino guardado
-            totalAmount: 80,
-            destinations: []
-        };
+    let destinations = loadDestinations();
+    let serviceType = 'local';
+    let shiftMode = 'auto';
+    let activeShift = 'dia';
+    let roundingMode = 'nearest';
+    let selectedDestinationName = '';
+    let selectedRegisteredPrice = null;
 
-        // Configuración tarifaria
-        const CONFIG = {
-            localBase: 80,
-            foraneoRatePerKm: 14,
-            roundingMultiple: 50,
-            shifts: {
-                dia: {
-                    name: 'Turno Día',
-                    schedule: '6:00 AM - 5:59 PM',
-                    percent: 0,
-                    multiplier: 1.0
-                },
-                nocturno: {
-                    name: 'Turno Nocturno',
-                    schedule: '6:00 PM - 10:59 PM',
-                    percent: 30,
-                    multiplier: 1.30
-                },
-                madrugada: {
-                    name: 'Turno Madrugada',
-                    schedule: '11:00 PM - 5:59 AM',
-                    percent: 60,
-                    multiplier: 1.60
-                }
-            }
-        };
+    const SHIFTS = {
+      dia: { name: 'Turno Día', rate: 0, label: '+0%' },
+      nocturno: { name: 'Turno Nocturno', rate: 0.30, label: '+30%' },
+      madrugada: { name: 'Turno Madrugada', rate: 0.60, label: '+60%' }
+    };
 
-        // --- GESTIÓN DE DESTINOS (localStorage) ---
-        function sortDestinationsAlpha(list) {
-            return list.sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+    function loadDestinations() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
         }
+      } catch (e) {}
+      return [...DEFAULT_DESTINATIONS];
+    }
 
-        function loadDestinations() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        state.destinations = sortDestinationsAlpha(parsed);
-                    } else {
-                        state.destinations = sortDestinationsAlpha([...DEFAULT_DESTINATIONS]);
-                    }
-                } else {
-                    state.destinations = sortDestinationsAlpha([...DEFAULT_DESTINATIONS]);
-                    saveDestinationsToStorage();
-                }
-            } catch (e) {
-                state.destinations = sortDestinationsAlpha([...DEFAULT_DESTINATIONS]);
-            }
-            updateDestinationsUI();
+    function persistDestinations() {
+      try {
+        destinations.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(destinations));
+      } catch (e) {}
+    }
+
+    function getShiftFromHour(hour) {
+      if (hour >= 6 && hour < 18) return 'dia';
+      if (hour >= 18 && hour < 23) return 'nocturno';
+      return 'madrugada';
+    }
+
+    function formatCurrency(val) {
+      return '$' + val.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function applyRounding(amount, mode) {
+      if (mode === 'up') return Math.ceil(amount / 50) * 50;
+      if (mode === 'nearest') return Math.round(amount / 50) * 50;
+      return Math.round(amount * 100) / 100;
+    }
+
+    function renderPresetChips(filterText = '') {
+      const container = document.getElementById('presetChips');
+      const query = filterText.trim().toLowerCase();
+      const filtered = query
+        ? destinations.filter(d => d.name.toLowerCase().includes(query))
+        : destinations;
+
+      container.innerHTML = '';
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<span class="text-[11px] text-slate-400 italic py-1">No está en la lista. Ingresa los km abajo para cotizar o guardarlo.</span>`;
+        return;
+      }
+
+      filtered.forEach(dest => {
+        const isSelected = selectedDestinationName.toLowerCase() === dest.name.toLowerCase();
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectDestination(dest);
+        btn.className = isSelected
+          ? 'shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#00aeef] text-slate-950 shadow-md shadow-[#00aeef]/20 transition-all'
+          : 'shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#050d21] border border-slate-700/80 text-slate-200 hover:border-[#00aeef]/60 transition-all';
+        const priceTag = dest.basePrice ? ` • $${dest.basePrice}` : '';
+        btn.textContent = `${dest.name} (${dest.km} km${priceTag})`;
+        container.appendChild(btn);
+      });
+    }
+
+    function selectDestination(dest) {
+      selectedDestinationName = dest.name;
+      selectedRegisteredPrice = dest.basePrice || null;
+      document.getElementById('destSearch').value = dest.name;
+      document.getElementById('kmInput').value = dest.km;
+      document.getElementById('clearSearchBtn').classList.remove('hidden');
+      renderPresetChips(dest.name);
+      checkSaveNewBanner();
+      calculate();
+    }
+
+    function handleSearchInput(val) {
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (val.trim().length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      const exactMatch = destinations.find(d => d.name.toLowerCase() === val.trim().toLowerCase());
+      if (exactMatch) {
+        selectedDestinationName = exactMatch.name;
+        selectedRegisteredPrice = exactMatch.basePrice || null;
+        document.getElementById('kmInput').value = exactMatch.km;
+      } else {
+        selectedDestinationName = val.trim();
+        selectedRegisteredPrice = null;
+      }
+
+      renderPresetChips(val);
+      checkSaveNewBanner();
+      calculate();
+    }
+
+    function handleManualKmInput() {
+      const currentName = document.getElementById('destSearch').value.trim();
+      const kmVal = parseFloat(document.getElementById('kmInput').value) || 0;
+      const match = destinations.find(d => d.name.toLowerCase() === currentName.toLowerCase());
+
+      if (match && match.km === kmVal && match.basePrice) {
+        selectedRegisteredPrice = match.basePrice;
+      } else {
+        selectedRegisteredPrice = null;
+      }
+
+      checkSaveNewBanner();
+      calculate();
+    }
+
+    function clearDestination() {
+      selectedDestinationName = '';
+      selectedRegisteredPrice = null;
+      document.getElementById('destSearch').value = '';
+      document.getElementById('kmInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderPresetChips('');
+      checkSaveNewBanner();
+      calculate();
+    }
+
+    function checkSaveNewBanner() {
+      const banner = document.getElementById('saveNewBanner');
+      const nameVal = document.getElementById('destSearch').value.trim();
+      const kmVal = parseFloat(document.getElementById('kmInput').value) || 0;
+
+      if (serviceType !== 'foraneo' || nameVal.length < 2 || kmVal <= 0) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const alreadyExists = destinations.some(d => d.name.toLowerCase() === nameVal.toLowerCase());
+      if (alreadyExists) {
+        banner.classList.add('hidden');
+      } else {
+        document.getElementById('saveNewNamePreview').textContent = nameVal;
+        document.getElementById('saveNewKmPreview').textContent = kmVal;
+        banner.classList.remove('hidden');
+      }
+    }
+
+    function saveCurrentAsPreset() {
+      const nameVal = document.getElementById('destSearch').value.trim();
+      const kmVal = parseFloat(document.getElementById('kmInput').value) || 0;
+      const customPriceVal = parseFloat(document.getElementById('customBasePriceInput').value) || null;
+      if (nameVal.length < 2 || kmVal <= 0) return;
+
+      const newEntry = { name: nameVal, km: kmVal };
+      if (customPriceVal && customPriceVal > 0) {
+        newEntry.basePrice = customPriceVal;
+      }
+
+      destinations.push(newEntry);
+      persistDestinations();
+      selectedDestinationName = nameVal;
+      selectedRegisteredPrice = newEntry.basePrice || null;
+      document.getElementById('customBasePriceInput').value = '';
+      checkSaveNewBanner();
+      renderPresetChips(nameVal);
+      calculate();
+    }
+
+    function setRoundingMode(mode) {
+      roundingMode = mode;
+      const buttons = {
+        nearest: document.getElementById('roundNearest'),
+        up: document.getElementById('roundUp'),
+        exact: document.getElementById('roundExact')
+      };
+
+      Object.keys(buttons).forEach(key => {
+        if (key === mode) {
+          buttons[key].className = 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-[#00aeef] text-slate-950 transition-all';
+        } else {
+          buttons[key].className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-all';
         }
+      });
 
-        function saveDestinationsToStorage() {
-            state.destinations = sortDestinationsAlpha(state.destinations);
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.destinations));
-            } catch (e) {
-                console.warn('No se pudo guardar en localStorage');
-            }
-            updateDestinationsUI();
+      calculate();
+    }
+
+    function setServiceType(type) {
+      serviceType = type;
+      const btnLocal = document.getElementById('btnLocal');
+      const btnForaneo = document.getElementById('btnForaneo');
+      const kmContainer = document.getElementById('kmContainer');
+      const roundingHint = document.getElementById('roundingHint');
+
+      if (type === 'local') {
+        btnLocal.classList.add('brand-glow-active');
+        btnLocal.classList.remove('text-slate-400');
+        btnForaneo.classList.remove('brand-glow-active');
+        btnForaneo.classList.add('text-slate-400');
+        kmContainer.classList.add('hidden');
+        roundingHint.textContent = 'En turno día local es $80 exactos';
+      } else {
+        btnForaneo.classList.add('brand-glow-active');
+        btnForaneo.classList.remove('text-slate-400');
+        btnLocal.classList.remove('brand-glow-active');
+        btnLocal.classList.add('text-slate-400');
+        kmContainer.classList.remove('hidden');
+        roundingHint.textContent = 'Múltiplos de $50 MXN';
+        renderPresetChips(document.getElementById('destSearch').value);
+        checkSaveNewBanner();
+      }
+      calculate();
+    }
+
+    function selectManualShift(shift) {
+      shiftMode = 'manual';
+      activeShift = shift;
+      document.getElementById('customTimeInput').value = '';
+      updateShiftUI();
+      calculate();
+    }
+
+    function setCustomTime(timeStr) {
+      if (!timeStr) return;
+      shiftMode = 'custom';
+      const hour = parseInt(timeStr.split(':')[0], 10);
+      activeShift = getShiftFromHour(hour);
+      updateShiftUI();
+      calculate();
+    }
+
+    function enableAutoTime() {
+      shiftMode = 'auto';
+      document.getElementById('customTimeInput').value = '';
+      updateClockAndAutoShift();
+    }
+
+    function updateShiftUI() {
+      const btnAuto = document.getElementById('btnAutoTime');
+      if (shiftMode === 'auto') {
+        btnAuto.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#00aeef]/15 text-[#00aeef] border border-[#00aeef]/40 transition-all';
+        btnAuto.textContent = '● Hora Actual (Auto)';
+      } else {
+        btnAuto.className = 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/5 text-slate-300 border border-white/15 hover:text-white transition-all';
+        btnAuto.textContent = 'Usar Hora Actual';
+      }
+
+      ['dia', 'nocturno', 'madrugada'].forEach(key => {
+        const el = document.getElementById('shift' + key.charAt(0).toUpperCase() + key.slice(1));
+        el.classList.remove('brand-glow-active', 'crimson-glow-active');
+        if (key === activeShift) {
+          if (key === 'dia') {
+            el.classList.add('brand-glow-active');
+          } else {
+            el.classList.add('crimson-glow-active');
+          }
         }
+      });
 
-        function updateDestinationsUI() {
-            document.getElementById('saved-count').textContent = state.destinations.length;
-            renderDestinationChips();
-            renderModalList();
+      const badge = document.getElementById('activeShiftBadge');
+      const info = SHIFTS[activeShift];
+      badge.textContent = `${info.name} (${info.label})`;
+      if (activeShift === 'dia') {
+        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-[#00aeef]/15 text-[#00aeef] border border-[#00aeef]/30';
+      } else {
+        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-[#e31b23]/20 text-[#ff6b72] border border-[#e31b23]/40';
+      }
+    }
+
+    function calculate() {
+      const shiftInfo = SHIFTS[activeShift];
+      let base = 0;
+      let baseLabelText = '';
+      const regBadge = document.getElementById('registeredBadge');
+      const rateHint = document.getElementById('rateTypeHint');
+
+      if (serviceType === 'local') {
+        base = LOCAL_BASE;
+        baseLabelText = 'Tarifa base (Servicio Local):';
+        regBadge.classList.add('hidden');
+      } else {
+        const km = parseFloat(document.getElementById('kmInput').value) || 0;
+        if (selectedRegisteredPrice !== null) {
+          base = selectedRegisteredPrice;
+          baseLabelText = `Tarifa registrada (${km} km):`;
+          regBadge.classList.remove('hidden');
+          document.getElementById('registeredBaseText').textContent = `$${selectedRegisteredPrice} MXN`;
+          rateHint.textContent = 'Tarifa fija registrada';
+          rateHint.className = 'text-[11px] font-bold text-emerald-400';
+        } else {
+          base = km * KM_RATE;
+          baseLabelText = `Tarifa base (${km} km × $${KM_RATE}):`;
+          regBadge.classList.add('hidden');
+          rateHint.textContent = '$14.00 MXN / km';
+          rateHint.className = 'text-[11px] font-semibold text-[#00aeef]';
         }
+      }
 
-        function renderDestinationChips() {
-            const container = document.getElementById('destination-chips');
-            container.innerHTML = '';
+      const surcharge = base * shiftInfo.rate;
+      const subtotal = base + surcharge;
+      let total = subtotal;
+      let roundingDiff = 0;
 
-            state.destinations.forEach(dest => {
-                const isSelected = state.selectedDestination.toLowerCase() === dest.name.toLowerCase() && state.registeredBasePrice === dest.basePrice;
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.onclick = () => selectDestination(dest);
-                btn.className = isSelected
-                    ? 'shrink-0 px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#00AEEF] text-[#030816] border border-[#00B4F0] shadow-[0_0_12px_rgba(0,174,239,0.4)] transition'
-                    : 'shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#060D21] hover:bg-[#0F1E42] text-slate-200 border border-[#00AEEF]/25 transition';
-                btn.innerHTML = `${dest.name} <span class="${isSelected ? 'text-[#030816]/80' : 'text-[#00B4F0]'} font-bold">• ${dest.km} km • $${dest.basePrice}</span>`;
-                container.appendChild(btn);
-            });
+      const shouldApply50Rounding =
+        subtotal > 0 &&
+        roundingMode !== 'exact' &&
+        !(serviceType === 'local' && activeShift === 'dia');
+
+      if (shouldApply50Rounding) {
+        total = applyRounding(subtotal, roundingMode);
+        roundingDiff = total - subtotal;
+      }
+
+      const routeRow = document.getElementById('routeSummaryRow');
+      const destInputVal = document.getElementById('destSearch').value.trim();
+      if (serviceType === 'foraneo' && destInputVal) {
+        routeRow.classList.remove('hidden');
+        routeRow.classList.add('flex');
+        document.getElementById('routeSummaryText').textContent = `Villa Juárez → ${destInputVal}`;
+      } else {
+        routeRow.classList.add('hidden');
+        routeRow.classList.remove('flex');
+      }
+
+      document.getElementById('baseLabel').textContent = baseLabelText;
+      document.getElementById('baseAmount').textContent = formatCurrency(base);
+      document.getElementById('surchargeLabel').textContent = `Recargo ${shiftInfo.name} (${shiftInfo.label}):`;
+      document.getElementById('surchargeAmount').textContent = '+' + formatCurrency(surcharge);
+
+      const subtotalRow = document.getElementById('subtotalRow');
+      const roundingRow = document.getElementById('roundingRow');
+
+      if (shouldApply50Rounding && Math.abs(roundingDiff) > 0.001) {
+        subtotalRow.classList.remove('hidden');
+        subtotalRow.classList.add('flex');
+        document.getElementById('subtotalAmount').textContent = formatCurrency(subtotal);
+
+        roundingRow.classList.remove('hidden');
+        roundingRow.classList.add('flex');
+        const modeText = roundingMode === 'up' ? 'hacia arriba $50' : 'múltiplo $50 cercano';
+        document.getElementById('roundingLabel').textContent = `Redondeo (${modeText}):`;
+
+        const sign = roundingDiff >= 0 ? '+' : '-';
+        document.getElementById('roundingAmount').textContent = `${sign}${formatCurrency(Math.abs(roundingDiff))}`;
+        document.getElementById('roundingAmount').className = roundingDiff >= 0
+          ? 'font-semibold text-[#00aeef] tabular-nums'
+          : 'font-semibold text-emerald-400 tabular-nums';
+      } else {
+        subtotalRow.classList.add('hidden');
+        subtotalRow.classList.remove('flex');
+        roundingRow.classList.add('hidden');
+        roundingRow.classList.remove('flex');
+      }
+
+      const totalDisplay = Number.isInteger(total)
+        ? total.toLocaleString('es-MX')
+        : total.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('totalPrice').textContent = totalDisplay;
+    }
+
+    function updateClockAndAutoShift() {
+      const now = new Date();
+      const timeFormatted = now.toLocaleTimeString('es-MX', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      });
+      document.getElementById('liveClock').textContent = timeFormatted;
+
+      if (shiftMode === 'auto') {
+        const currentShift = getShiftFromHour(now.getHours());
+        if (currentShift !== activeShift) {
+          activeShift = currentShift;
         }
-
-        function handleDestinationSearch(query) {
-            const trimmed = query.trim();
-            state.selectedDestination = trimmed;
-
-            const clearBtn = document.getElementById('btn-clear-dest');
-            if (trimmed.length > 0) {
-                clearBtn.classList.remove('hidden');
-            } else {
-                clearBtn.classList.add('hidden');
-            }
-
-            // Verificar si coincide exactamente con un destino registrado
-            const exactDest = state.destinations.find(
-                d => d.name.toLowerCase() === trimmed.toLowerCase()
-            );
-
-            if (exactDest) {
-                state.km = exactDest.km;
-                state.registeredBasePrice = exactDest.basePrice;
-                document.getElementById('km-input').value = exactDest.km;
-            } else {
-                state.registeredBasePrice = null;
-            }
-
-            const resultsBox = document.getElementById('destination-results');
-            const matches = state.destinations.filter(d =>
-                d.name.toLowerCase().includes(trimmed.toLowerCase())
-            );
-
-            if (trimmed.length > 0 && matches.length > 0) {
-                resultsBox.innerHTML = '';
-                matches.forEach(dest => {
-                    const item = document.createElement('button');
-                    item.type = 'button';
-                    item.onclick = () => selectDestination(dest);
-                    item.className = 'w-full px-3.5 py-2.5 text-left flex items-center justify-between hover:bg-[#0F1E42] transition';
-                    item.innerHTML = `
-                        <span class="text-xs font-bold text-white flex items-center gap-1.5">
-                            <i class="ph-fill ph-map-pin text-[#E31B23]"></i>
-                            ${dest.name}
-                        </span>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <span class="text-[11px] font-bold text-slate-300 bg-[#0B1630] border border-slate-700 px-2 py-0.5 rounded">${dest.km} km</span>
-                            <span class="text-xs font-extrabold text-[#25D366] bg-[#25D366]/15 border border-[#25D366]/35 px-2 py-0.5 rounded">$${dest.basePrice}</span>
-                        </div>
-                    `;
-                    resultsBox.appendChild(item);
-                });
-                resultsBox.classList.remove('hidden');
-            } else {
-                resultsBox.classList.add('hidden');
-            }
-
-            checkIfNewDestination();
-            renderDestinationChips();
-            calculateFare();
-        }
-
-        function showDestinationDropdown() {
-            const val = document.getElementById('destination-input').value;
-            if (val.trim().length > 0) {
-                handleDestinationSearch(val);
-            }
-        }
-
-        function selectDestination(dest) {
-            state.selectedDestination = dest.name;
-            state.km = dest.km;
-            state.registeredBasePrice = dest.basePrice;
-
-            document.getElementById('destination-input').value = dest.name;
-            document.getElementById('km-input').value = dest.km;
-            document.getElementById('btn-clear-dest').classList.remove('hidden');
-            document.getElementById('destination-results').classList.add('hidden');
-            document.getElementById('save-new-dest-banner').classList.add('hidden');
-
-            renderDestinationChips();
-            calculateFare();
-        }
-
-        function clearDestination() {
-            state.selectedDestination = '';
-            state.registeredBasePrice = null;
-            document.getElementById('destination-input').value = '';
-            document.getElementById('btn-clear-dest').classList.add('hidden');
-            document.getElementById('destination-results').classList.add('hidden');
-            document.getElementById('save-new-dest-banner').classList.add('hidden');
-            renderDestinationChips();
-            calculateFare();
-        }
-
-        function handleManualKmChange() {
-            const km = parseFloat(document.getElementById('km-input').value);
-            const name = document.getElementById('destination-input').value.trim();
-
-            // Si el usuario edita los kilómetros manualmente, verifica si sigue coincidiendo con el registrado
-            const matched = state.destinations.find(
-                d => d.name.toLowerCase() === name.toLowerCase() && d.km === km
-            );
-
-            if (matched) {
-                state.registeredBasePrice = matched.basePrice;
-            } else {
-                state.registeredBasePrice = null;
-            }
-
-            checkIfNewDestination();
-            renderDestinationChips();
-            calculateFare();
-        }
-
-        function checkIfNewDestination() {
-            const name = document.getElementById('destination-input').value.trim();
-            const km = parseFloat(document.getElementById('km-input').value);
-            const banner = document.getElementById('save-new-dest-banner');
-
-            if (!name || isNaN(km) || km <= 0) {
-                banner.classList.add('hidden');
-                return;
-            }
-
-            const exactMatch = state.destinations.some(
-                d => d.name.toLowerCase() === name.toLowerCase() && d.km === km
-            );
-
-            if (!exactMatch) {
-                document.getElementById('save-dest-preview-name').textContent = name;
-                document.getElementById('save-dest-preview-km').textContent = km;
-                // Sugerir tarifa redondeada a $50 basada en $14/km
-                const suggestedPrice = Math.max(100, Math.round((km * CONFIG.foraneoRatePerKm) / 50) * 50);
-                document.getElementById('save-dest-custom-price').value = suggestedPrice;
-                banner.classList.remove('hidden');
-            } else {
-                banner.classList.add('hidden');
-            }
-        }
-
-        function saveCurrentDestination() {
-            const name = document.getElementById('destination-input').value.trim();
-            const km = parseFloat(document.getElementById('km-input').value);
-            const customPrice = parseFloat(document.getElementById('save-dest-custom-price').value);
-            if (!name || isNaN(km) || km <= 0) return;
-
-            const basePrice = (!isNaN(customPrice) && customPrice > 0)
-                ? customPrice
-                : Math.max(100, Math.round((km * CONFIG.foraneoRatePerKm) / 50) * 50);
-
-            const existingIdx = state.destinations.findIndex(
-                d => d.name.toLowerCase() === name.toLowerCase()
-            );
-
-            if (existingIdx >= 0) {
-                state.destinations[existingIdx] = { name, km, basePrice };
-            } else {
-                state.destinations.push({ name, km, basePrice });
-            }
-
-            state.registeredBasePrice = basePrice;
-            saveDestinationsToStorage();
-            document.getElementById('save-new-dest-banner').classList.add('hidden');
-            document.getElementById('destination-results').classList.add('hidden');
-            calculateFare();
-            showToast(`"${name}" (${km} km • $${basePrice}) guardado`);
-        }
-
-        // --- MODAL DE GESTIÓN DE DESTINOS ---
-        function openManageModal() {
-            renderModalList();
-            document.getElementById('manage-modal').classList.remove('hidden');
-        }
-
-        function closeManageModal() {
-            document.getElementById('manage-modal').classList.add('hidden');
-        }
-
-        function renderModalList() {
-            const list = document.getElementById('modal-destinations-list');
-            if (!list) return;
-            list.innerHTML = '';
-
-            state.destinations.forEach((dest, index) => {
-                const row = document.createElement('div');
-                row.className = 'py-2.5 flex items-center justify-between gap-2';
-                row.innerHTML = `
-                    <button type="button" onclick="selectFromModal(${index})" class="flex-1 text-left">
-                        <div class="text-xs font-bold text-white">${dest.name}</div>
-                        <div class="text-[11px] font-semibold flex items-center gap-2 mt-0.5">
-                            <span class="text-[#00B4F0]">${dest.km} km</span>
-                            <span class="text-slate-600">•</span>
-                            <span class="text-[#25D366] font-bold">Base día: $${dest.basePrice}</span>
-                        </div>
-                    </button>
-                    <button type="button" onclick="deleteDestination(${index})" aria-label="Eliminar"
-                        class="p-2 rounded-lg text-slate-400 hover:text-[#E31B23] hover:bg-[#E31B23]/15 transition">
-                        <i class="ph-bold ph-trash text-base"></i>
-                    </button>
-                `;
-                list.appendChild(row);
-            });
-        }
-
-        function selectFromModal(index) {
-            const dest = state.destinations[index];
-            if (dest) {
-                selectDestination(dest);
-                closeManageModal();
-            }
-        }
-
-        function addDestinationFromModal() {
-            const nameInput = document.getElementById('modal-new-name');
-            const kmInput = document.getElementById('modal-new-km');
-            const priceInput = document.getElementById('modal-new-price');
-            const name = nameInput.value.trim();
-            const km = parseFloat(kmInput.value);
-            const rawPrice = parseFloat(priceInput.value);
-
-            if (!name || isNaN(km) || km <= 0) {
-                showToast('Ingresa un nombre y kilómetros válidos');
-                return;
-            }
-
-            const basePrice = (!isNaN(rawPrice) && rawPrice > 0)
-                ? rawPrice
-                : Math.max(100, Math.round((km * CONFIG.foraneoRatePerKm) / 50) * 50);
-
-            const existingIdx = state.destinations.findIndex(
-                d => d.name.toLowerCase() === name.toLowerCase()
-            );
-
-            if (existingIdx >= 0) {
-                state.destinations[existingIdx] = { name, km, basePrice };
-            } else {
-                state.destinations.push({ name, km, basePrice });
-            }
-
-            nameInput.value = '';
-            kmInput.value = '';
-            priceInput.value = '';
-            saveDestinationsToStorage();
-            showToast(`Destino "${name}" ($${basePrice}) guardado`);
-        }
-
-        function deleteDestination(index) {
-            const removed = state.destinations[index];
-            state.destinations.splice(index, 1);
-            if (removed && state.selectedDestination.toLowerCase() === removed.name.toLowerCase()) {
-                state.registeredBasePrice = null;
-                calculateFare();
-            }
-            saveDestinationsToStorage();
-        }
-
-        function resetDefaultDestinations() {
-            state.destinations = sortDestinationsAlpha([...DEFAULT_DESTINATIONS]);
-            if (state.selectedDestination) {
-                const match = state.destinations.find(
-                    d => d.name.toLowerCase() === state.selectedDestination.toLowerCase()
-                );
-                if (match) {
-                    state.km = match.km;
-                    state.registeredBasePrice = match.basePrice;
-                    document.getElementById('km-input').value = match.km;
-                } else {
-                    state.registeredBasePrice = null;
-                }
-            }
-            saveDestinationsToStorage();
-            calculateFare();
-            showToast('56 destinos oficiales restaurados');
-        }
-            }
-        };
-
-        // --- GESTIÓN DE DESTINOS (localStorage) ---
-        function loadDestinations() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        state.destinations = parsed;
-                    } else {
-                        state.destinations = [...DEFAULT_DESTINATIONS];
-                    }
-                } else {
-                    state.destinations = [...DEFAULT_DESTINATIONS];
-                    saveDestinationsToStorage();
-                }
-            } catch (e) {
-                state.destinations = [...DEFAULT_DESTINATIONS];
-            }
-            updateDestinationsUI();
-        }
-
-        function saveDestinationsToStorage() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.destinations));
-            } catch (e) {
-                console.warn('No se pudo guardar en localStorage');
-            }
-            updateDestinationsUI();
-        }
-
-        function updateDestinationsUI() {
-            document.getElementById('saved-count').textContent = state.destinations.length;
-            renderDestinationChips();
-            renderModalList();
-        }
-
-        function renderDestinationChips() {
-            const container = document.getElementById('destination-chips');
-            container.innerHTML = '';
-
-            state.destinations.forEach(dest => {
-                const isSelected = state.selectedDestination.toLowerCase() === dest.name.toLowerCase();
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.onclick = () => selectDestination(dest.name, dest.km);
-                btn.className = isSelected
-                    ? 'shrink-0 px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#00AEEF] text-[#030816] border border-[#00B4F0] shadow-[0_0_12px_rgba(0,174,239,0.4)] transition'
-                    : 'shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#060D21] hover:bg-[#0F1E42] text-slate-200 border border-[#00AEEF]/25 transition';
-                btn.textContent = `${dest.name} (${dest.km} km)`;
-                container.appendChild(btn);
-            });
-        }
-
-        function handleDestinationSearch(query) {
-            const trimmed = query.trim();
-            state.selectedDestination = trimmed;
-
-            const clearBtn = document.getElementById('btn-clear-dest');
-            if (trimmed.length > 0) {
-                clearBtn.classList.remove('hidden');
-            } else {
-                clearBtn.classList.add('hidden');
-            }
-
-            const resultsBox = document.getElementById('destination-results');
-            const matches = state.destinations.filter(d =>
-                d.name.toLowerCase().includes(trimmed.toLowerCase())
-            );
-
-            if (trimmed.length > 0 && matches.length > 0) {
-                resultsBox.innerHTML = '';
-                matches.forEach(dest => {
-                    const item = document.createElement('button');
-                    item.type = 'button';
-                    item.onclick = () => selectDestination(dest.name, dest.km);
-                    item.className = 'w-full px-3.5 py-2.5 text-left flex items-center justify-between hover:bg-[#0F1E42] transition';
-                    item.innerHTML = `
-                        <span class="text-xs font-bold text-white flex items-center gap-1.5">
-                            <i class="ph-fill ph-map-pin text-[#E31B23]"></i>
-                            ${dest.name}
-                        </span>
-                        <span class="text-xs font-extrabold text-[#00B4F0] bg-[#00AEEF]/15 border border-[#00AEEF]/30 px-2 py-0.5 rounded">${dest.km} km</span>
-                    `;
-                    resultsBox.appendChild(item);
-                });
-                resultsBox.classList.remove('hidden');
-            } else {
-                resultsBox.classList.add('hidden');
-            }
-
-            checkIfNewDestination();
-            renderDestinationChips();
-            calculateFare();
-        }
-
-        function showDestinationDropdown() {
-            const val = document.getElementById('destination-input').value;
-            if (val.trim().length > 0) {
-                handleDestinationSearch(val);
-            }
-        }
-
-        function selectDestination(name, km) {
-            state.selectedDestination = name;
-            state.km = km;
-
-            document.getElementById('destination-input').value = name;
-            document.getElementById('km-input').value = km;
-            document.getElementById('btn-clear-dest').classList.remove('hidden');
-            document.getElementById('destination-results').classList.add('hidden');
-            document.getElementById('save-new-dest-banner').classList.add('hidden');
-
-            renderDestinationChips();
-            calculateFare();
-        }
-
-        function clearDestination() {
-            state.selectedDestination = '';
-            document.getElementById('destination-input').value = '';
-            document.getElementById('btn-clear-dest').classList.add('hidden');
-            document.getElementById('destination-results').classList.add('hidden');
-            document.getElementById('save-new-dest-banner').classList.add('hidden');
-            renderDestinationChips();
-            calculateFare();
-        }
-
-        function handleManualKmChange() {
-            checkIfNewDestination();
-            calculateFare();
-        }
-
-        function checkIfNewDestination() {
-            const name = document.getElementById('destination-input').value.trim();
-            const km = parseFloat(document.getElementById('km-input').value);
-            const banner = document.getElementById('save-new-dest-banner');
-
-            if (!name || isNaN(km) || km <= 0) {
-                banner.classList.add('hidden');
-                return;
-            }
-
-            const exactMatch = state.destinations.some(
-                d => d.name.toLowerCase() === name.toLowerCase() && d.km === km
-            );
-
-            if (!exactMatch) {
-                document.getElementById('save-dest-preview-name').textContent = name;
-                document.getElementById('save-dest-preview-km').textContent = km;
-                banner.classList.remove('hidden');
-            } else {
-                banner.classList.add('hidden');
-            }
-        }
-
-        function saveCurrentDestination() {
-            const name = document.getElementById('destination-input').value.trim();
-            const km = parseFloat(document.getElementById('km-input').value);
-            if (!name || isNaN(km) || km <= 0) return;
-
-            const existingIdx = state.destinations.findIndex(
-                d => d.name.toLowerCase() === name.toLowerCase()
-            );
-
-            if (existingIdx >= 0) {
-                state.destinations[existingIdx].km = km;
-            } else {
-                state.destinations.unshift({ name, km });
-            }
-
-            saveDestinationsToStorage();
-            document.getElementById('save-new-dest-banner').classList.add('hidden');
-            document.getElementById('destination-results').classList.add('hidden');
-            showToast(`"${name}" (${km} km) guardado`);
-        }
-
-        // --- MODAL DE GESTIÓN DE DESTINOS ---
-        function openManageModal() {
-            renderModalList();
-            document.getElementById('manage-modal').classList.remove('hidden');
-        }
-
-        function closeManageModal() {
-            document.getElementById('manage-modal').classList.add('hidden');
-        }
-
-        function renderModalList() {
-            const list = document.getElementById('modal-destinations-list');
-            if (!list) return;
-            list.innerHTML = '';
-
-            state.destinations.forEach((dest, index) => {
-                const row = document.createElement('div');
-                row.className = 'py-2.5 flex items-center justify-between gap-2';
-                row.innerHTML = `
-                    <button type="button" onclick="selectFromModal(${index})" class="flex-1 text-left">
-                        <div class="text-xs font-bold text-white">${dest.name}</div>
-                        <div class="text-[11px] text-[#00B4F0] font-semibold">${dest.km} km</div>
-                    </button>
-                    <button type="button" onclick="deleteDestination(${index})" aria-label="Eliminar"
-                        class="p-2 rounded-lg text-slate-400 hover:text-[#E31B23] hover:bg-[#E31B23]/15 transition">
-                        <i class="ph-bold ph-trash text-base"></i>
-                    </button>
-                `;
-                list.appendChild(row);
-            });
-        }
-
-        function selectFromModal(index) {
-            const dest = state.destinations[index];
-            if (dest) {
-                selectDestination(dest.name, dest.km);
-                closeManageModal();
-            }
-        }
-
-        function addDestinationFromModal() {
-            const nameInput = document.getElementById('modal-new-name');
-            const kmInput = document.getElementById('modal-new-km');
-            const name = nameInput.value.trim();
-            const km = parseFloat(kmInput.value);
-
-            if (!name || isNaN(km) || km <= 0) {
-                showToast('Ingresa un nombre y kilómetros válidos');
-                return;
-            }
-
-            const existingIdx = state.destinations.findIndex(
-                d => d.name.toLowerCase() === name.toLowerCase()
-            );
-
-            if (existingIdx >= 0) {
-                state.destinations[existingIdx].km = km;
-            } else {
-                state.destinations.unshift({ name, km });
-            }
-
-            nameInput.value = '';
-            kmInput.value = '';
-            saveDestinationsToStorage();
-            showToast(`Destino "${name}" guardado`);
-        }
-
-        function deleteDestination(index) {
-            state.destinations.splice(index, 1);
-            saveDestinationsToStorage();
-        }
-
-        function resetDefaultDestinations() {
-            state.destinations = [...DEFAULT_DESTINATIONS];
-            saveDestinationsToStorage();
-            showToast('Destinos predeterminados restaurados');
-        }
-
-        // --- LÓGICA DE HORARIOS Y CÁLCULO ---
-        function getShiftFromHour(hour) {
-            if (hour >= 6 && hour <= 17) {
-                return 'dia';       // 6:00 AM a 5:59 PM
-            } else if (hour >= 18 && hour <= 22) {
-                return 'nocturno';  // 6:00 PM a 10:59 PM
-            } else {
-                return 'madrugada'; // 11:00 PM a 5:59 AM
-            }
-        }
-
-        function formatCurrency(amount) {
-            return '$' + amount.toLocaleString('es-MX', {
-                minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
-                maximumFractionDigits: 2
-            });
-        }
-
-        function updateClock() {
-            const now = new Date();
-            const hours = now.getHours();
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            const seconds = String(now.getSeconds()).padStart(2, '0');
-
-            const ampm = hours >= 12 ? 'PM' : 'AM';
-            const hours12 = hours % 12 || 12;
-            document.getElementById('live-clock').textContent = `${hours12}:${minutes}:${seconds} ${ampm}`;
-
-            if (state.isAutoTime) {
-                const detectedShift = getShiftFromHour(hours);
-                if (state.currentShift !== detectedShift) {
-                    state.currentShift = detectedShift;
-                    updateShiftUI();
-                    calculateFare();
-                }
-                const hh = String(hours).padStart(2, '0');
-                document.getElementById('custom-time-input').value = `${hh}:${minutes}`;
-            }
-        }
-
-        function setServiceType(type) {
-            state.serviceType = type;
-
-            const btnLocal = document.getElementById('btn-local');
-            const btnForaneo = document.getElementById('btn-foraneo');
-            const iconWrapLocal = document.getElementById('icon-wrap-local');
-            const iconWrapForaneo = document.getElementById('icon-wrap-foraneo');
-            const iconLocal = document.getElementById('icon-local');
-            const iconForaneo = document.getElementById('icon-foraneo');
-            const foraneoPanel = document.getElementById('foraneo-panel');
-
-            if (type === 'local') {
-                btnLocal.className = 'flex flex-col items-center justify-center p-3.5 rounded-xl border-2 transition-all duration-200 cursor-pointer bg-[#00AEEF]/15 border-[#00AEEF] text-white shadow-[0_0_20px_rgba(0,174,239,0.18)]';
-                iconWrapLocal.className = 'w-10 h-10 rounded-full bg-[#00AEEF]/20 border border-[#00AEEF] cyan-glow-icon flex items-center justify-center mb-1.5';
-                iconLocal.className = 'ph-fill ph-buildings text-xl text-[#00B4F0]';
-
-                btnForaneo.className = 'flex flex-col items-center justify-center p-3.5 rounded-xl border-2 transition-all duration-200 cursor-pointer bg-[#060D21]/80 border-slate-800 text-slate-400 hover:border-[#00AEEF]/40';
-                iconWrapForaneo.className = 'w-10 h-10 rounded-full bg-[#0B1630] border border-slate-700 flex items-center justify-center mb-1.5';
-                iconForaneo.className = 'ph-fill ph-road-horizon text-xl text-slate-400';
-
-                foraneoPanel.classList.add('hidden');
-            } else {
-                btnForaneo.className = 'flex flex-col items-center justify-center p-3.5 rounded-xl border-2 transition-all duration-200 cursor-pointer bg-[#00AEEF]/15 border-[#00AEEF] text-white shadow-[0_0_20px_rgba(0,174,239,0.18)]';
-                iconWrapForaneo.className = 'w-10 h-10 rounded-full bg-[#00AEEF]/20 border border-[#00AEEF] cyan-glow-icon flex items-center justify-center mb-1.5';
-                iconForaneo.className = 'ph-fill ph-road-horizon text-xl text-[#00B4F0]';
-
-                btnLocal.className = 'flex flex-col items-center justify-center p-3.5 rounded-xl border-2 transition-all duration-200 cursor-pointer bg-[#060D21]/80 border-slate-800 text-slate-400 hover:border-[#00AEEF]/40';
-                iconWrapLocal.className = 'w-10 h-10 rounded-full bg-[#0B1630] border border-slate-700 flex items-center justify-center mb-1.5';
-                iconLocal.className = 'ph-fill ph-buildings text-xl text-slate-400';
-
-                foraneoPanel.classList.remove('hidden');
-            }
-
-            calculateFare();
-        }
-
-        function setRoundingMode(mode) {
-            state.roundingMode = mode;
-
-            ['nearest', 'up', 'exact'].forEach(m => {
-                const btn = document.getElementById(`round-${m}`);
-                const sub = btn.querySelector('div:last-child');
-                if (m === mode) {
-                    btn.className = 'py-2 px-2 rounded-xl border text-center transition bg-[#00AEEF]/20 border-[#00AEEF] text-white';
-                    sub.className = 'text-[10px] text-[#00B4F0] font-semibold';
-                } else {
-                    btn.className = 'py-2 px-2 rounded-xl border text-center transition bg-[#060D21] border-slate-800 text-slate-400 hover:border-[#00AEEF]/40';
-                    sub.className = 'text-[10px] text-slate-400';
-                }
-            });
-
-            calculateFare();
-        }
-
-        function adjustKm(delta) {
-            const input = document.getElementById('km-input');
-            let current = parseFloat(input.value) || 0;
-            current = Math.max(1, current + delta);
-            input.value = current;
-            handleManualKmChange();
-        }
-
-        function enableAutoTime() {
-            state.isAutoTime = true;
-            const now = new Date();
-            state.currentShift = getShiftFromHour(now.getHours());
-            updateShiftUI();
-            calculateFare();
-        }
-
-        function selectManualShift(shiftKey) {
-            state.isAutoTime = false;
-            state.currentShift = shiftKey;
-            updateShiftUI();
-            calculateFare();
-        }
-
-        function handleCustomTimeInput(timeStr) {
-            if (!timeStr) return;
-            state.isAutoTime = false;
-            const hour = parseInt(timeStr.split(':')[0], 10);
-            state.currentShift = getShiftFromHour(hour);
-            updateShiftUI();
-            calculateFare();
-        }
-
-        function updateShiftUI() {
-            const btnAuto = document.getElementById('btn-auto-time');
-            if (state.isAutoTime) {
-                btnAuto.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition bg-[#00AEEF]/20 text-[#00B4F0] border border-[#00AEEF]/45';
-                btnAuto.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#00B4F0] animate-pulse"></span> Hora Actual (Auto)';
-            } else {
-                btnAuto.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition bg-[#060D21] text-slate-400 border border-slate-700 hover:text-white hover:border-[#00AEEF]/40';
-                btnAuto.innerHTML = '<i class="ph-bold ph-clock-clockwise text-[#00AEEF]"></i> Usar Hora Actual';
-            }
-
-            ['dia', 'nocturno', 'madrugada'].forEach(key => {
-                const el = document.getElementById(`shift-${key}`);
-                if (key === state.currentShift) {
-                    const borderHighlight = key === 'dia'
-                        ? 'bg-[#00AEEF]/18 border-[#00AEEF] shadow-[0_0_15px_rgba(0,174,239,0.2)]'
-                        : 'bg-[#E31B23]/15 border-[#E31B23] shadow-[0_0_15px_rgba(227,27,35,0.25)]';
-                    el.className = `flex flex-col items-center p-2.5 rounded-xl border-2 text-center transition-all cursor-pointer text-white ${borderHighlight}`;
-                } else {
-                    el.className = 'flex flex-col items-center p-2.5 rounded-xl border-2 text-center transition-all cursor-pointer bg-[#060D21]/80 border-slate-800 text-slate-400 hover:border-[#00AEEF]/40';
-                }
-            });
-        }
-
-        // Cálculo principal de tarifa
-        function calculateFare() {
-            const shiftInfo = CONFIG.shifts[state.currentShift];
-            const badgeShift = document.getElementById('badge-shift-active');
-            badgeShift.textContent = `${shiftInfo.name} (+${shiftInfo.percent}%)`;
-
-            if (state.currentShift === 'dia') {
-                badgeShift.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#00AEEF]/20 text-[#00B4F0] border border-[#00AEEF]/40';
-            } else {
-                badgeShift.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#E31B23]/25 text-white border border-[#E31B23]/60';
-            }
-
-            const baseLabel = document.getElementById('breakdown-base-label');
-            const baseVal = document.getElementById('breakdown-base-val');
-            const surchargeLabel = document.getElementById('breakdown-surcharge-label');
-            const surchargeVal = document.getElementById('breakdown-surcharge-val');
-            const subtotalRow = document.getElementById('breakdown-subtotal-row');
-            const subtotalVal = document.getElementById('breakdown-subtotal-val');
-            const roundingRow = document.getElementById('breakdown-rounding-row');
-            const roundingLabel = document.getElementById('breakdown-rounding-label');
-            const roundingVal = document.getElementById('breakdown-rounding-val');
-            const destBadge = document.getElementById('selected-destination-badge');
-            const destLabel = document.getElementById('selected-destination-label');
-            const regBadge = document.getElementById('registered-fare-badge');
-            const regBadgeText = document.getElementById('registered-fare-badge-text');
-            const roundingLocalNote = document.getElementById('rounding-local-note');
-            const rateModeBadge = document.getElementById('rate-mode-badge');
-
-            if (state.serviceType === 'local') {
-                // --- SERVICIO LOCAL ---
-                const base = CONFIG.localBase; // $80
-                const withSurcharge = base * shiftInfo.multiplier;
-                const surcharge = withSurcharge - base;
-
-                let finalTotal = withSurcharge;
-
-                // En Turno Día (0% recargo) la tarifa local es $80 exactos; con recargo aplica redondeo en múltiplos de $50
-                if (shiftInfo.percent > 0) {
-                    roundingLocalNote.textContent = 'Aplica sobre tarifa con recargo';
-                    if (state.roundingMode === 'nearest') {
-                        finalTotal = Math.round(withSurcharge / CONFIG.roundingMultiple) * CONFIG.roundingMultiple;
-                        roundingLabel.textContent = 'Ajuste redondeo ($50 más cercano):';
-                    } else if (state.roundingMode === 'up') {
-                        finalTotal = Math.ceil(withSurcharge / CONFIG.roundingMultiple) * CONFIG.roundingMultiple;
-                        roundingLabel.textContent = 'Ajuste redondeo ($50 hacia arriba):';
-                    } else {
-                        finalTotal = Math.round(withSurcharge * 100) / 100;
-                        roundingLabel.textContent = 'Ajuste redondeo (Exacto):';
-                    }
-                } else {
-                    roundingLocalNote.textContent = 'En turno día local es $80 exactos';
-                    finalTotal = base;
-                }
-
-                const roundingDiff = finalTotal - withSurcharge;
-                state.totalAmount = finalTotal;
-
-                document.getElementById('total-price').textContent = finalTotal.toLocaleString('es-MX', {
-                    minimumFractionDigits: finalTotal % 1 === 0 ? 0 : 2,
-                    maximumFractionDigits: 2
-                });
-
-                baseLabel.textContent = 'Tarifa base (Servicio Local):';
-                baseVal.textContent = formatCurrency(base);
-
-                surchargeLabel.textContent = `Recargo ${shiftInfo.name} (+${shiftInfo.percent}%):`;
-                surchargeVal.textContent = `+${formatCurrency(surcharge)}`;
-                surchargeVal.className = shiftInfo.percent > 0
-                    ? 'font-bold text-rose-400 tabular-nums'
-                    : 'font-bold text-[#00B4F0] tabular-nums';
-
-                if (shiftInfo.percent > 0 && state.roundingMode !== 'exact') {
-                    subtotalRow.classList.remove('hidden');
-                    subtotalVal.textContent = formatCurrency(withSurcharge);
-
-                    roundingRow.classList.remove('hidden');
-                    const sign = roundingDiff > 0 ? '+' : (roundingDiff < 0 ? '-' : '');
-                    roundingVal.textContent = `${sign}${formatCurrency(Math.abs(roundingDiff))}`;
-                    roundingVal.className = roundingDiff < 0
-                        ? 'font-bold text-[#00B4F0] tabular-nums'
-                        : 'font-bold text-[#25D366] tabular-nums';
-                } else {
-                    subtotalRow.classList.add('hidden');
-                    roundingRow.classList.add('hidden');
-                }
-
-                destBadge.classList.add('hidden');
-                regBadge.classList.add('hidden');
-
-            } else {
-                // --- SERVICIO FORÁNEO ---
-                const kmInput = parseFloat(document.getElementById('km-input').value);
-                const km = isNaN(kmInput) || kmInput < 0 ? 0 : kmInput;
-                state.km = km;
-
-                const isRegistered = state.registeredBasePrice !== null && state.registeredBasePrice > 0;
-
-                if (state.selectedDestination) {
-                    destBadge.classList.remove('hidden');
-                    destLabel.textContent = `Villa Juárez → ${state.selectedDestination} (${km} km)`;
-                } else {
-                    destBadge.classList.add('hidden');
-                }
-
-                if (isRegistered) {
-                    regBadge.classList.remove('hidden');
-                    regBadgeText.textContent = `Destino Registrado (Tarifa Fija) • ${km} km • Base: $${state.registeredBasePrice}`;
-                    rateModeBadge.textContent = `Tarifa fija: $${state.registeredBasePrice}`;
-                    rateModeBadge.className = 'text-xs font-extrabold text-[#25D366] bg-[#25D366]/15 border border-[#25D366]/40 px-2 py-0.5 rounded-md';
-                    roundingLocalNote.textContent = shiftInfo.percent === 0
-                        ? 'Tarifa registrada exacta en turno día'
-                        : 'Aplica sobre tarifa registrada + recargo';
-                } else {
-                    regBadge.classList.add('hidden');
-                    rateModeBadge.textContent = '$14.00 / km (Cálculo libre)';
-                    rateModeBadge.className = 'text-xs font-bold text-[#00B4F0] bg-[#00AEEF]/15 border border-[#00AEEF]/30 px-2 py-0.5 rounded-md';
-                    roundingLocalNote.textContent = 'Aplica sobre tarifa por km';
-                }
-
-                // 1. Base: tarifa registrada fija o cálculo libre por km ($14 / km)
-                const rawBase = isRegistered
-                    ? state.registeredBasePrice
-                    : (km * CONFIG.foraneoRatePerKm);
-
-                // 2. Aplicar recargo de horario (+0%, +30%, +60%)
-                const withSurcharge = rawBase * shiftInfo.multiplier;
-                const surchargeAmount = withSurcharge - rawBase;
-
-                // 3. Aplicar redondeo: si es destino registrado en Turno Día (0%), respeta el precio fijo registrado exacto
-                let finalTotal = withSurcharge;
-                if (km > 0) {
-                    if (isRegistered && shiftInfo.percent === 0) {
-                        finalTotal = rawBase;
-                        roundingLabel.textContent = 'Tarifa registrada (Turno Día):';
-                    } else if (state.roundingMode === 'nearest') {
-                        finalTotal = Math.round(withSurcharge / CONFIG.roundingMultiple) * CONFIG.roundingMultiple;
-                        roundingLabel.textContent = 'Ajuste redondeo ($50 más cercano):';
-                    } else if (state.roundingMode === 'up') {
-                        finalTotal = Math.ceil(withSurcharge / CONFIG.roundingMultiple) * CONFIG.roundingMultiple;
-                        roundingLabel.textContent = 'Ajuste redondeo ($50 hacia arriba):';
-                    } else {
-                        finalTotal = Math.round(withSurcharge * 100) / 100;
-                        roundingLabel.textContent = 'Ajuste redondeo (Exacto):';
-                    }
-                } else {
-                    finalTotal = 0;
-                }
-
-                const roundingDiff = finalTotal - withSurcharge;
-                state.totalAmount = finalTotal;
-
-                document.getElementById('total-price').textContent = finalTotal.toLocaleString('es-MX', {
-                    minimumFractionDigits: finalTotal % 1 === 0 ? 0 : 2,
-                    maximumFractionDigits: 2
-                });
-
-                baseLabel.textContent = isRegistered
-                    ? `Tarifa base registrada (${km} km):`
-                    : `Base distancia (${km} km × $14):`;
-                baseVal.textContent = formatCurrency(rawBase);
-
-                surchargeLabel.textContent = `Recargo ${shiftInfo.name} (+${shiftInfo.percent}%):`;
-                surchargeVal.textContent = `+${formatCurrency(surchargeAmount)}`;
-                surchargeVal.className = shiftInfo.percent > 0
-                    ? 'font-bold text-rose-400 tabular-nums'
-                    : 'font-bold text-[#00B4F0] tabular-nums';
-
-                if (isRegistered && shiftInfo.percent === 0) {
-                    subtotalRow.classList.add('hidden');
-                    roundingRow.classList.add('hidden');
-                } else {
-                    subtotalRow.classList.remove('hidden');
-                    subtotalVal.textContent = formatCurrency(withSurcharge);
-
-                    if (state.roundingMode === 'exact') {
-                        roundingRow.classList.add('hidden');
-                    } else {
-                        roundingRow.classList.remove('hidden');
-                        const sign = roundingDiff > 0 ? '+' : (roundingDiff < 0 ? '-' : '');
-                        roundingVal.textContent = `${sign}${formatCurrency(Math.abs(roundingDiff))}`;
-                        roundingVal.className = roundingDiff < 0
-                            ? 'font-bold text-[#00B4F0] tabular-nums'
-                            : 'font-bold text-[#25D366] tabular-nums';
-                    }
-                }
-            }
-        }
-
-        // Copiar cotización formateada para WhatsApp
-        function copyQuoteToClipboard() {
-            const shiftInfo = CONFIG.shifts[state.currentShift];
-            const totalFormatted = formatCurrency(state.totalAmount);
-
-            let message = `🚖 *COTIZACIÓN DE VIAJE - UBER MACÍAS*\n`;
-            message += `_Servicio de Transporte Privado_\n`;
-            message += `━━━━━━━━━━━━━━━━━━━━\n`;
-
-            if (state.serviceType === 'local') {
-                message += `📍 *Servicio:* Local\n`;
-            } else {
-                if (state.selectedDestination) {
-                    message += `📍 *Ruta:* Villa Juárez → ${state.selectedDestination}\n`;
-                }
-                message += `🛣️ *Servicio:* Foráneo (${state.km} km)\n`;
-            }
-
-            message += `🕒 *Horario:* ${shiftInfo.name} (${shiftInfo.schedule})\n`;
-            if (shiftInfo.percent > 0) {
-                message += `📈 *Tarifa especial:* +${shiftInfo.percent}% aplicada\n`;
-            }
-            message += `💰 *Total a pagar:* *${totalFormatted} MXN*\n`;
-            message += `━━━━━━━━━━━━━━━━━━━━\n`;
-            message += `❄️ _Unidad climatizada • Máx. 4 pasajeros_\n`;
-            message += `📲 *Contacto:* 667 233 7885\n`;
-            message += `_Viaja seguro, llega tranquilo._`;
-
-            const textArea = document.createElement('textarea');
-            textArea.value = message;
-            textArea.style.position = 'fixed';
-            textArea.style.left = '-9999px';
-            document.body.appendChild(textArea);
-            textArea.focus();
-            textArea.select();
-
-            try {
-                document.execCommand('copy');
-                const btnText = document.getElementById('btn-copy-text');
-                btnText.textContent = '¡Cotización Copiada!';
-                showToast('¡Cotización copiada para WhatsApp!');
-                setTimeout(() => {
-                    btnText.textContent = 'Copiar Cotización para WhatsApp';
-                }, 2200);
-            } catch (err) {
-                showToast('No se pudo copiar automáticamente');
-            }
-
-            document.body.removeChild(textArea);
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-message').textContent = msg;
-            toast.classList.remove('opacity-0', 'translate-y-4');
-            toast.classList.add('opacity-100', 'translate-y-0');
-
-            setTimeout(() => {
-                toast.classList.remove('opacity-100', 'translate-y-0');
-                toast.classList.add('opacity-0', 'translate-y-4');
-            }, 2500);
-        }
-
-        // Cerrar dropdown si se toca fuera
-        document.addEventListener('click', (e) => {
-            const destInput = document.getElementById('destination-input');
-            const resultsBox = document.getElementById('destination-results');
-            if (destInput && resultsBox && !destInput.contains(e.target) && !resultsBox.contains(e.target)) {
-                resultsBox.classList.add('hidden');
-            }
-        });
-
-        // Inicialización
-        window.addEventListener('DOMContentLoaded', () => {
-            loadDestinations();
-            updateClock();
-            setInterval(updateClock, 1000);
-            enableAutoTime();
-        });
-    </script>
+        updateShiftUI();
+        calculate();
+      }
+    }
+
+    function openManageModal() {
+      renderManageList();
+      document.getElementById('manageModal').classList.remove('hidden');
+    }
+
+    function closeManageModal() {
+      document.getElementById('manageModal').classList.add('hidden');
+    }
+
+    function renderManageList() {
+      const list = document.getElementById('manageList');
+      list.innerHTML = '';
+      destinations.forEach((dest, index) => {
+        const item = document.createElement('div');
+        item.className = 'flex items-center justify-between bg-[#040a18] border border-white/10 rounded-xl px-3 py-2';
+        const priceBadge = dest.basePrice
+          ? `<span class="text-emerald-400 font-bold ml-1.5">• $${dest.basePrice} día</span>`
+          : `<span class="text-slate-400 ml-1.5">• $14/km</span>`;
+        item.innerHTML = `
+          <div>
+            <div class="text-xs font-bold text-white">${dest.name}</div>
+            <div class="text-[11px] text-[#00aeef]">${dest.km} km ${priceBadge}</div>
+          </div>
+          <button type="button" onclick="deleteDestination(${index})" class="text-xs text-[#ff6b72] hover:text-red-300 px-2 py-1 rounded-lg bg-[#e31b23]/15">
+            Eliminar
+          </button>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function addDestinationFromModal() {
+      const nameInput = document.getElementById('modalNewName');
+      const kmInput = document.getElementById('modalNewKm');
+      const priceInput = document.getElementById('modalNewPrice');
+      const name = nameInput.value.trim();
+      const km = parseFloat(kmInput.value) || 0;
+      const basePrice = parseFloat(priceInput.value) || null;
+
+      if (name.length < 2 || km <= 0) return;
+
+      const existingIdx = destinations.findIndex(d => d.name.toLowerCase() === name.toLowerCase());
+      const newObj = { name, km };
+      if (basePrice && basePrice > 0) newObj.basePrice = basePrice;
+
+      if (existingIdx >= 0) {
+        destinations[existingIdx] = newObj;
+      } else {
+        destinations.push(newObj);
+      }
+
+      persistDestinations();
+      nameInput.value = '';
+      kmInput.value = '';
+      priceInput.value = '';
+      renderManageList();
+      renderPresetChips(document.getElementById('destSearch').value);
+      checkSaveNewBanner();
+    }
+
+    function deleteDestination(index) {
+      destinations.splice(index, 1);
+      persistDestinations();
+      renderManageList();
+      renderPresetChips(document.getElementById('destSearch').value);
+      checkSaveNewBanner();
+    }
+
+    function resetDefaultDestinations() {
+      destinations = [...DEFAULT_DESTINATIONS];
+      persistDestinations();
+      renderManageList();
+      renderPresetChips(document.getElementById('destSearch').value);
+      checkSaveNewBanner();
+    }
+
+    function copyQuote() {
+      const shiftInfo = SHIFTS[activeShift];
+      const total = document.getElementById('totalPrice').textContent;
+      const destName = document.getElementById('destSearch').value.trim();
+      const km = parseFloat(document.getElementById('kmInput').value) || 0;
+
+      let servicioTxt = 'Servicio Local (Villa Juárez)';
+      if (serviceType === 'foraneo') {
+        servicioTxt = destName
+          ? `Traslado Foráneo: Villa Juárez → ${destName} (${km} km)`
+          : `Traslado Foráneo (${km} km)`;
+      }
+
+      const text = `🚖 *Uber Macías - Cotización*\n• Servicio: ${servicioTxt}\n• Horario: ${shiftInfo.name} (${shiftInfo.label})\n• *Total estimado: $${total} MXN*\n_Viaja seguro, llega tranquilo • Tel. 667 233 7885_`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(showCopiedFeedback);
+      } else {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showCopiedFeedback();
+      }
+    }
+
+    function showCopiedFeedback() {
+      const btnText = document.getElementById('copyBtnText');
+      const original = btnText.textContent;
+      btnText.textContent = '¡Cotización Copiada!';
+      setTimeout(() => {
+        btnText.textContent = original;
+      }, 2000);
+    }
+
+    updateClockAndAutoShift();
+    setInterval(updateClockAndAutoShift, 1000);
+    renderPresetChips('');
+  </script>
 </body>
 </html>
-```
