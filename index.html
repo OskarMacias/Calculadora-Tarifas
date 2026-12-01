@@ -1,0 +1,576 @@
+```html
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calculadora de Tarifas | Uber Macías</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            gold: '#F59E0B',
+                            amber: '#FBBF24',
+                            dark: '#09090B',
+                            card: '#121215',
+                            elevated: '#1C1C21',
+                            border: '#27272A'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Ocultar flechas en inputs numéricos para diseño limpio en móvil */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        body {
+            background-color: #09090B;
+            color: #F4F4F5;
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-amber-500 selection:text-black">
+
+    <!-- Contenedor Principal Mobile-First -->
+    <div class="w-full max-w-md mx-auto px-4 pt-5 pb-8 flex-1 flex flex-col gap-5">
+
+        <!-- Header / Encabezado -->
+        <header class="flex items-center justify-between bg-brand-card border border-brand-border rounded-2xl p-4 shadow-lg">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-black shadow-md shadow-amber-500/20">
+                    <i class="ph-fill ph-car-profile text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-extrabold tracking-tight text-white leading-tight">UBER MACÍAS</h1>
+                    <p class="text-xs text-zinc-400 font-medium">Cotizador Oficial de Viajes</p>
+                </div>
+            </div>
+            <!-- Reloj en vivo -->
+            <div class="text-right bg-brand-elevated px-3 py-1.5 rounded-xl border border-zinc-800">
+                <div id="live-clock" class="text-sm font-bold text-amber-400 tabular-nums">--:--:--</div>
+                <div id="live-period" class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Hora Actual</div>
+            </div>
+        </header>
+
+        <!-- 1. Selector de Tipo de Servicio -->
+        <section class="bg-brand-card border border-brand-border rounded-2xl p-4 shadow-md">
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3 flex items-center gap-1.5">
+                <i class="ph-bold ph-navigation-arrow text-amber-400"></i>
+                1. Tipo de Servicio
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="btn-local" onclick="setServiceType('local')"
+                    class="flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer bg-amber-500/10 border-amber-500 text-white shadow-sm">
+                    <i class="ph-fill ph-buildings text-2xl mb-1 text-amber-400" id="icon-local"></i>
+                    <span class="font-bold text-sm">Servicio Local</span>
+                    <span class="text-[11px] text-zinc-400 mt-0.5">Base $80 MXN</span>
+                </button>
+
+                <button type="button" id="btn-foraneo" onclick="setServiceType('foraneo')"
+                    class="flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer bg-brand-elevated border-zinc-800 text-zinc-400 hover:border-zinc-700">
+                    <i class="ph-fill ph-road-horizon text-2xl mb-1 text-zinc-500" id="icon-foraneo"></i>
+                    <span class="font-bold text-sm">Servicio Foráneo</span>
+                    <span class="text-[11px] text-zinc-500 mt-0.5">$14/km (Múltiplos $50)</span>
+                </button>
+            </div>
+
+            <!-- Panel Condicional: Kilómetros (Solo visible en Servicio Foráneo) -->
+            <div id="foraneo-panel" class="hidden mt-4 pt-4 border-t border-zinc-800/80 transition-all">
+                <div class="flex items-center justify-between mb-2">
+                    <label for="km-input" class="text-xs font-bold uppercase tracking-wider text-zinc-300">
+                        Distancia del viaje (Kilómetros)
+                    </label>
+                    <span class="text-xs font-semibold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md">
+                        $14.00 / km
+                    </span>
+                </div>
+
+                <!-- Input numérico táctil grande -->
+                <div class="relative flex items-center">
+                    <button type="button" onclick="adjustKm(-1)" aria-label="Restar 1 km"
+                        class="w-14 h-14 rounded-l-xl bg-brand-elevated border border-zinc-700 flex items-center justify-center text-white active:bg-zinc-700 text-xl font-bold">
+                        -
+                    </button>
+                    <input type="number" id="km-input" inputmode="decimal" min="1" step="0.5" value="15"
+                        oninput="calculateFare()"
+                        class="w-full h-14 bg-zinc-950 border-y border-zinc-700 text-center text-2xl font-black text-white focus:outline-none focus:border-amber-500 tabular-nums"
+                        placeholder="0">
+                    <span class="absolute right-16 text-xs font-bold text-zinc-500 pointer-events-none">KM</span>
+                    <button type="button" onclick="adjustKm(1)" aria-label="Sumar 1 km"
+                        class="w-14 h-14 rounded-r-xl bg-brand-elevated border border-zinc-700 flex items-center justify-center text-white active:bg-zinc-700 text-xl font-bold">
+                        +
+                    </button>
+                </div>
+
+                <!-- Botones rápidos de kilómetros -->
+                <div class="grid grid-cols-5 gap-2 mt-3">
+                    <button type="button" onclick="setKm(10)" class="py-2 rounded-lg bg-brand-elevated hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-300 active:scale-95 transition">10 km</button>
+                    <button type="button" onclick="setKm(20)" class="py-2 rounded-lg bg-brand-elevated hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-300 active:scale-95 transition">20 km</button>
+                    <button type="button" onclick="setKm(35)" class="py-2 rounded-lg bg-brand-elevated hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-300 active:scale-95 transition">35 km</button>
+                    <button type="button" onclick="setKm(50)" class="py-2 rounded-lg bg-brand-elevated hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-300 active:scale-95 transition">50 km</button>
+                    <button type="button" onclick="setKm(80)" class="py-2 rounded-lg bg-brand-elevated hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-300 active:scale-95 transition">80 km</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Selector de Horario / Turno -->
+        <section class="bg-brand-card border border-brand-border rounded-2xl p-4 shadow-md">
+            <div class="flex items-center justify-between mb-3">
+                <label class="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+                    <i class="ph-bold ph-clock text-amber-400"></i>
+                    2. Horario / Turno
+                </label>
+
+                <!-- Botón Modo Automático -->
+                <button type="button" id="btn-auto-time" onclick="enableAutoTime()"
+                    class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition bg-emerald-500/15 text-emerald-400 border border-emerald-500/40">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Hora Actual (Auto)
+                </button>
+            </div>
+
+            <!-- Tarjetas de Turnos -->
+            <div class="grid grid-cols-3 gap-2">
+                <!-- Turno Día -->
+                <button type="button" id="shift-dia" onclick="selectManualShift('dia')"
+                    class="flex flex-col items-center p-2.5 rounded-xl border-2 text-center transition-all cursor-pointer bg-brand-elevated border-zinc-800 text-zinc-400">
+                    <i class="ph-fill ph-sun text-xl mb-1 text-amber-400"></i>
+                    <span class="text-xs font-extrabold text-white">Día</span>
+                    <span class="text-[10px] text-zinc-400 leading-tight mt-0.5">6:00am - 5:59pm</span>
+                    <span class="mt-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300">Normal (0%)</span>
+                </button>
+
+                <!-- Turno Nocturno -->
+                <button type="button" id="shift-nocturno" onclick="selectManualShift('nocturno')"
+                    class="flex flex-col items-center p-2.5 rounded-xl border-2 text-center transition-all cursor-pointer bg-brand-elevated border-zinc-800 text-zinc-400">
+                    <i class="ph-fill ph-moon-stars text-xl mb-1 text-indigo-400"></i>
+                    <span class="text-xs font-extrabold text-white">Nocturno</span>
+                    <span class="text-[10px] text-zinc-400 leading-tight mt-0.5">6:00pm - 10:59pm</span>
+                    <span class="mt-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">+30%</span>
+                </button>
+
+                <!-- Turno Madrugada -->
+                <button type="button" id="shift-madrugada" onclick="selectManualShift('madrugada')"
+                    class="flex flex-col items-center p-2.5 rounded-xl border-2 text-center transition-all cursor-pointer bg-brand-elevated border-zinc-800 text-zinc-400">
+                    <i class="ph-fill ph-sparkle text-xl mb-1 text-rose-400"></i>
+                    <span class="text-xs font-extrabold text-white">Madrugada</span>
+                    <span class="text-[10px] text-zinc-400 leading-tight mt-0.5">11:00pm - 5:59am</span>
+                    <span class="mt-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300">+60%</span>
+                </button>
+            </div>
+
+            <!-- Selector de hora específica opcional -->
+            <div class="mt-3 pt-3 border-t border-zinc-800/80 flex items-center justify-between">
+                <span class="text-xs text-zinc-400">O probar hora exacta:</span>
+                <input type="time" id="custom-time-input" onchange="handleCustomTimeInput(this.value)"
+                    class="bg-brand-elevated border border-zinc-700 rounded-lg px-2.5 py-1 text-xs font-bold text-white focus:outline-none focus:border-amber-500">
+            </div>
+        </section>
+
+        <!-- 3. Resultado Total y Desglose -->
+        <section class="bg-gradient-to-b from-zinc-900 to-brand-card border border-amber-500/40 rounded-2xl p-5 shadow-xl relative overflow-hidden">
+            <!-- Decoración sutil -->
+            <div class="absolute -right-8 -top-8 w-28 h-28 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+            <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Total a Cobrar</span>
+                <span id="badge-shift-active" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                    Turno Día (+0%)
+                </span>
+            </div>
+
+            <!-- Precio Principal -->
+            <div class="flex items-baseline gap-1.5 my-2">
+                <span class="text-2xl font-bold text-amber-400">$</span>
+                <span id="total-price" class="text-5xl font-black tracking-tight text-white tabular-nums">80</span>
+                <span class="text-sm font-bold text-zinc-400">MXN</span>
+            </div>
+
+            <!-- Desglose paso a paso -->
+            <div class="mt-4 pt-3 border-t border-zinc-800 space-y-2 text-xs">
+                <div class="flex justify-between text-zinc-300">
+                    <span id="breakdown-base-label">Tarifa base (Servicio Local):</span>
+                    <span id="breakdown-base-val" class="font-bold text-white tabular-nums">$80.00</span>
+                </div>
+
+                <div class="flex justify-between text-zinc-300">
+                    <span id="breakdown-surcharge-label">Recargo por horario (0%):</span>
+                    <span id="breakdown-surcharge-val" class="font-bold text-amber-400 tabular-nums">+$0.00</span>
+                </div>
+
+                <!-- Fila de redondeo (solo visible en Foráneo) -->
+                <div id="breakdown-rounding-row" class="hidden flex justify-between text-zinc-400">
+                    <span>Ajuste redondeo (múltiplo $50 ↑):</span>
+                    <span id="breakdown-rounding-val" class="font-semibold text-emerald-400 tabular-nums">+$0.00</span>
+                </div>
+
+                <!-- Nota comparativa transparente para Foráneo -->
+                <div id="foraneo-alt-note" class="hidden mt-2 p-2.5 rounded-xl bg-zinc-950/80 border border-zinc-800/90 text-[11px] text-zinc-400 leading-relaxed">
+                    <i class="ph-fill ph-info text-amber-400 mr-1"></i>
+                    <span id="foraneo-alt-text"></span>
+                </div>
+            </div>
+
+            <!-- Botón Copiar Cotización para WhatsApp -->
+            <button type="button" onclick="copyQuoteToClipboard()"
+                class="mt-5 w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 active:scale-[0.99] text-black font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 transition-all cursor-pointer">
+                <i class="ph-fill ph-whatsapp-logo text-xl"></i>
+                <span>Copiar Cotización para WhatsApp</span>
+            </button>
+        </section>
+
+    </div>
+
+    <!-- Notificación Toast Flotante (Reemplazo elegante de alert) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-4">
+        <div class="bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm font-bold border border-emerald-400/40">
+            <i class="ph-fill ph-check-circle text-xl"></i>
+            <span id="toast-message">¡Cotización copiada al portapapeles!</span>
+        </div>
+    </div>
+
+    <!-- Lógica de la Aplicación -->
+    <script>
+        // Estado global de la calculadora
+        const state = {
+            serviceType: 'local',      // 'local' | 'foraneo'
+            isAutoTime: true,          // true = usa reloj real, false = turno manual
+            currentShift: 'dia',       // 'dia' | 'nocturno' | 'madrugada'
+            km: 15,
+            totalAmount: 80
+        };
+
+        // Configuración de reglas de negocio
+        const CONFIG = {
+            localBase: 80,
+            foraneoRatePerKm: 14,
+            roundingMultiple: 50,
+            shifts: {
+                dia: {
+                    name: 'Turno Día',
+                    schedule: '6:00 AM - 5:59 PM',
+                    percent: 0,
+                    multiplier: 1.0
+                },
+                nocturno: {
+                    name: 'Turno Nocturno',
+                    schedule: '6:00 PM - 10:59 PM',
+                    percent: 30,
+                    multiplier: 1.30
+                },
+                madrugada: {
+                    name: 'Turno Madrugada',
+                    schedule: '11:00 PM - 5:59 AM',
+                    percent: 60,
+                    multiplier: 1.60
+                }
+            }
+        };
+
+        // Determinar turno a partir de la hora (0 - 23)
+        function getShiftFromHour(hour) {
+            if (hour >= 6 && hour <= 17) {
+                return 'dia';       // 6:00 AM a 5:59 PM (06:00 a 17:59)
+            } else if (hour >= 18 && hour <= 22) {
+                return 'nocturno';  // 6:00 PM a 10:59 PM (18:00 a 22:59)
+            } else {
+                return 'madrugada'; // 11:00 PM a 5:59 AM (23:00 a 05:59)
+            }
+        }
+
+        // Formatear dinero en pesos mexicanos
+        function formatCurrency(amount) {
+            return '$' + amount.toLocaleString('es-MX', {
+                minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // Actualizar reloj en vivo y turno automático
+        function updateClock() {
+            const now = new Date();
+            const hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+
+            // Formato 12 horas legible
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            const hours12 = hours % 12 || 12;
+            document.getElementById('live-clock').textContent = `${hours12}:${minutes}:${seconds} ${ampm}`;
+
+            if (state.isAutoTime) {
+                const detectedShift = getShiftFromHour(hours);
+                if (state.currentShift !== detectedShift) {
+                    state.currentShift = detectedShift;
+                    updateShiftUI();
+                    calculateFare();
+                }
+                // Sincronizar input de hora visualmente
+                const hh = String(hours).padStart(2, '0');
+                document.getElementById('custom-time-input').value = `${hh}:${minutes}`;
+            }
+        }
+
+        // Cambiar tipo de servicio ('local' o 'foraneo')
+        function setServiceType(type) {
+            state.serviceType = type;
+
+            const btnLocal = document.getElementById('btn-local');
+            const btnForaneo = document.getElementById('btn-foraneo');
+            const iconLocal = document.getElementById('icon-local');
+            const iconForaneo = document.getElementById('icon-foraneo');
+            const foraneoPanel = document.getElementById('foraneo-panel');
+
+            if (type === 'local') {
+                btnLocal.className = 'flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer bg-amber-500/10 border-amber-500 text-white shadow-sm';
+                iconLocal.className = 'ph-fill ph-buildings text-2xl mb-1 text-amber-400';
+
+                btnForaneo.className = 'flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer bg-brand-elevated border-zinc-800 text-zinc-400 hover:border-zinc-700';
+                iconForaneo.className = 'ph-fill ph-road-horizon text-2xl mb-1 text-zinc-500';
+
+                foraneoPanel.classList.add('hidden');
+            } else {
+                btnForaneo.className = 'flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer bg-amber-500/10 border-amber-500 text-white shadow-sm';
+                iconForaneo.className = 'ph-fill ph-road-horizon text-2xl mb-1 text-amber-400';
+
+                btnLocal.className = 'flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer bg-brand-elevated border-zinc-800 text-zinc-400 hover:border-zinc-700';
+                iconLocal.className = 'ph-fill ph-buildings text-2xl mb-1 text-zinc-500';
+
+                foraneoPanel.classList.remove('hidden');
+            }
+
+            calculateFare();
+        }
+
+        // Ajustar kilómetros con botones +/-
+        function adjustKm(delta) {
+            const input = document.getElementById('km-input');
+            let current = parseFloat(input.value) || 0;
+            current = Math.max(1, current + delta);
+            input.value = current;
+            calculateFare();
+        }
+
+        // Establecer kilómetros con botones rápidos
+        function setKm(value) {
+            document.getElementById('km-input').value = value;
+            calculateFare();
+        }
+
+        // Activar detección automática de hora
+        function enableAutoTime() {
+            state.isAutoTime = true;
+            const now = new Date();
+            state.currentShift = getShiftFromHour(now.getHours());
+            updateShiftUI();
+            calculateFare();
+        }
+
+        // Seleccionar turno manualmente
+        function selectManualShift(shiftKey) {
+            state.isAutoTime = false;
+            state.currentShift = shiftKey;
+            updateShiftUI();
+            calculateFare();
+        }
+
+        // Manejar cambio en input de hora exacta
+        function handleCustomTimeInput(timeStr) {
+            if (!timeStr) return;
+            state.isAutoTime = false;
+            const hour = parseInt(timeStr.split(':')[0], 10);
+            state.currentShift = getShiftFromHour(hour);
+            updateShiftUI();
+            calculateFare();
+        }
+
+        // Actualizar estilos visuales de botones de turno y modo auto
+        function updateShiftUI() {
+            const btnAuto = document.getElementById('btn-auto-time');
+            if (state.isAutoTime) {
+                btnAuto.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition bg-emerald-500/15 text-emerald-400 border border-emerald-500/40';
+                btnAuto.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Hora Actual (Auto)';
+            } else {
+                btnAuto.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition bg-zinc-800 text-zinc-400 border border-zinc-700 hover:text-white';
+                btnAuto.innerHTML = '<i class="ph-bold ph-clock-clockwise"></i> Usar Hora Actual';
+            }
+
+            // Resetear tarjetas de turnos
+            ['dia', 'nocturno', 'madrugada'].forEach(key => {
+                const el = document.getElementById(`shift-${key}`);
+                if (key === state.currentShift) {
+                    el.className = 'flex flex-col items-center p-2.5 rounded-xl border-2 text-center transition-all cursor-pointer bg-amber-500/15 border-amber-500 text-white shadow-sm';
+                } else {
+                    el.className = 'flex flex-col items-center p-2.5 rounded-xl border-2 text-center transition-all cursor-pointer bg-brand-elevated border-zinc-800 text-zinc-400 hover:border-zinc-700';
+                }
+            });
+        }
+
+        // Cálculo principal de tarifa
+        function calculateFare() {
+            const shiftInfo = CONFIG.shifts[state.currentShift];
+            const badgeShift = document.getElementById('badge-shift-active');
+            badgeShift.textContent = `${shiftInfo.name} (+${shiftInfo.percent}%)`;
+
+            const baseLabel = document.getElementById('breakdown-base-label');
+            const baseVal = document.getElementById('breakdown-base-val');
+            const surchargeLabel = document.getElementById('breakdown-surcharge-label');
+            const surchargeVal = document.getElementById('breakdown-surcharge-val');
+            const roundingRow = document.getElementById('breakdown-rounding-row');
+            const roundingVal = document.getElementById('breakdown-rounding-val');
+            const altNote = document.getElementById('foraneo-alt-note');
+            const altText = document.getElementById('foraneo-alt-text');
+
+            if (state.serviceType === 'local') {
+                // --- CÁLCULO SERVICIO LOCAL ---
+                const base = CONFIG.localBase; // $80
+                const surcharge = base * (shiftInfo.percent / 100);
+                const total = base + surcharge;
+
+                state.totalAmount = total;
+
+                document.getElementById('total-price').textContent = total.toLocaleString('es-MX', {
+                    minimumFractionDigits: total % 1 === 0 ? 0 : 2,
+                    maximumFractionDigits: 2
+                });
+
+                baseLabel.textContent = 'Tarifa base (Servicio Local):';
+                baseVal.textContent = formatCurrency(base);
+
+                surchargeLabel.textContent = `Recargo ${shiftInfo.name} (+${shiftInfo.percent}%):`;
+                surchargeVal.textContent = `+${formatCurrency(surcharge)}`;
+
+                roundingRow.classList.add('hidden');
+                altNote.classList.add('hidden');
+
+            } else {
+                // --- CÁLCULO SERVICIO FORÁNEO ---
+                const kmInput = parseFloat(document.getElementById('km-input').value);
+                const km = isNaN(kmInput) || kmInput < 0 ? 0 : kmInput;
+                state.km = km;
+
+                // 1. Base por kilómetros ($14 / km)
+                const rawBase = km * CONFIG.foraneoRatePerKm;
+
+                // 2. Aplicar multiplicador de turno (+0%, +30%, +60%)
+                const withSurcharge = rawBase * shiftInfo.multiplier;
+                const surchargeAmount = withSurcharge - rawBase;
+
+                // 3. Redondeo hacia arriba en múltiplos de $50
+                const finalRounded = km === 0 ? 0 : Math.ceil(withSurcharge / CONFIG.roundingMultiple) * CONFIG.roundingMultiple;
+                const roundingDiff = finalRounded - withSurcharge;
+
+                state.totalAmount = finalRounded;
+
+                document.getElementById('total-price').textContent = finalRounded.toLocaleString('es-MX');
+
+                baseLabel.textContent = `Base distancia (${km} km × $14):`;
+                baseVal.textContent = formatCurrency(rawBase);
+
+                surchargeLabel.textContent = `Recargo ${shiftInfo.name} (+${shiftInfo.percent}%):`;
+                surchargeVal.textContent = `+${formatCurrency(surchargeAmount)}`;
+
+                roundingRow.classList.remove('hidden');
+                roundingVal.textContent = `+${formatCurrency(roundingDiff)}`;
+
+                // Desglose transparente adicional (redondeando base antes vs después)
+                if (km > 0) {
+                    const baseRoundedFirst = Math.ceil(rawBase / 50) * 50;
+                    const altTotal = Math.ceil((baseRoundedFirst * shiftInfo.multiplier) / 50) * 50;
+                    altNote.classList.remove('hidden');
+                    altText.innerHTML = `Subtotal con recargo antes de redondeo: <strong>${formatCurrency(withSurcharge)}</strong>. Redondeado al múltiplo de $50 superior: <strong>${formatCurrency(finalRounded)}</strong>.`;
+                } else {
+                    altNote.classList.add('hidden');
+                }
+            }
+        }
+
+        // Copiar cotización formateada para WhatsApp
+        function copyQuoteToClipboard() {
+            const shiftInfo = CONFIG.shifts[state.currentShift];
+            const totalFormatted = formatCurrency(state.totalAmount);
+
+            let message = `🚖 *COTIZACIÓN DE VIAJE - UBER MACÍAS*\n`;
+            message += `━━━━━━━━━━━━━━━━━━━━\n`;
+
+            if (state.serviceType === 'local') {
+                message += `📍 *Servicio:* Local\n`;
+            } else {
+                message += `🛣️ *Servicio:* Foráneo (${state.km} km)\n`;
+            }
+
+            message += `🕒 *Horario:* ${shiftInfo.name} (${shiftInfo.schedule})\n`;
+            if (shiftInfo.percent > 0) {
+                message += `📈 *Tarifa nocturna/madrugada:* +${shiftInfo.percent}% aplicada\n`;
+            }
+            message += `💰 *Total a pagar:* *${totalFormatted} MXN*\n`;
+            message += `━━━━━━━━━━━━━━━━━━━━\n`;
+            message += `_¡Quedo a sus órdenes para confirmar su viaje!_`;
+
+            // Uso de textarea temporal + execCommand('copy') para máxima compatibilidad en iframes y móviles
+            const textArea = document.createElement('textarea');
+            textArea.value = message;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('¡Cotización copiada para WhatsApp!');
+            } catch (err) {
+                showToast('No se pudo copiar automáticamente');
+            }
+
+            document.body.removeChild(textArea);
+        }
+
+        // Mostrar notificación toast
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        }
+
+        // Inicialización al cargar la página
+        window.addEventListener('DOMContentLoaded', () => {
+            updateClock();
+            setInterval(updateClock, 1000);
+            enableAutoTime();
+        });
+    </script>
+</body>
+</html>
+```
