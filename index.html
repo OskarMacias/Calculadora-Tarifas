@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Calculadora de Tarifas - Uber Macías</title>
+  <meta name="theme-color" content="#050d21" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Uber Macías" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3097/3097180.png" />
+  <title>Uber Macías - Cotizador de Viajes</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
@@ -54,6 +60,23 @@
 <body class="min-h-screen flex flex-col items-center justify-start p-4 pb-12">
 
   <div class="w-full max-w-md space-y-4">
+    <!-- Banner de Instalación PWA (Android/Chrome) -->
+    <div id="installBanner" class="hidden brand-card rounded-2xl p-3 flex items-center justify-between gap-2 border-[#00aeef]/50">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-[#00aeef]/20 border border-[#00aeef]/40 flex items-center justify-center text-[#00aeef] shrink-0">
+          📲
+        </div>
+        <div class="text-xs">
+          <div class="font-bold text-white">Instalar App en tu teléfono</div>
+          <div class="text-[10px] text-slate-300">Úsala sin internet en cualquier lugar</div>
+        </div>
+      </div>
+      <button type="button" id="btnInstallApp" onclick="triggerInstallPWA()"
+        class="shrink-0 bg-[#00aeef] hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-3 py-1.5 rounded-xl transition-colors">
+        Instalar
+      </button>
+    </div>
+
     <!-- Encabezado Corporativo Uber Macías -->
     <header class="brand-card rounded-3xl p-4 relative overflow-hidden">
       <div class="absolute -right-10 -top-10 w-36 h-36 bg-[#00aeef]/15 rounded-full blur-2xl pointer-events-none"></div>
@@ -61,46 +84,76 @@
 
       <div class="flex items-center justify-between gap-2 relative z-10">
         <!-- Logotipo estilo Banner -->
-        <div class="flex items-center gap-2.5">
-          <div class="relative">
-            <svg viewBox="0 0 175 62" class="w-36 h-12 drop-shadow-[0_2px_10px_rgba(0,174,239,0.3)]">
-              <path d="M 18 14 Q 68 2 115 13" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
-              <path d="M 42 15 Q 76 8 108 15" fill="none" stroke="#00aeef" stroke-width="2" stroke-linecap="round"/>
-              <text x="16" y="34" fill="#ffffff" font-family="Inter, sans-serif" font-weight="900" font-style="italic" font-size="22" letter-spacing="-0.5">Uber</text>
-              <text x="12" y="54" fill="#e2e8f0" font-family="Inter, sans-serif" font-weight="900" font-style="italic" font-size="22" letter-spacing="-0.5">Macías</text>
-              <g transform="translate(116, 4)">
-                <path d="M 15 0 C 6.7 0 0 6.7 0 15 C 0 25.5 15 39 15 39 C 15 39 30 25.5 30 15 C 30 6.7 23.3 0 15 0 Z" fill="#e31b23"/>
-                <circle cx="15" cy="14" r="5.5" fill="#060f24"/>
-                <path d="M 3 39 Q 15 44 27 38" fill="none" stroke="#00aeef" stroke-width="2.2" stroke-linecap="round"/>
-              </g>
-            </svg>
-          </div>
+        <div class="flex items-center gap-2">
+          <svg viewBox="0 0 175 62" class="w-32 h-11 drop-shadow-[0_2px_10px_rgba(0,174,239,0.3)]">
+            <path d="M 18 14 Q 68 2 115 13" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M 42 15 Q 76 8 108 15" fill="none" stroke="#00aeef" stroke-width="2" stroke-linecap="round"/>
+            <text x="16" y="34" fill="#ffffff" font-family="Inter, sans-serif" font-weight="900" font-style="italic" font-size="22" letter-spacing="-0.5">Uber</text>
+            <text x="12" y="54" fill="#e2e8f0" font-family="Inter, sans-serif" font-weight="900" font-style="italic" font-size="22" letter-spacing="-0.5">Macías</text>
+            <g transform="translate(116, 4)">
+              <path d="M 15 0 C 6.7 0 0 6.7 0 15 C 0 25.5 15 39 15 39 C 15 39 30 25.5 30 15 C 30 6.7 23.3 0 15 0 Z" fill="#e31b23"/>
+              <circle cx="15" cy="14" r="5.5" fill="#060f24"/>
+              <path d="M 3 39 Q 15 44 27 38" fill="none" stroke="#00aeef" stroke-width="2.2" stroke-linecap="round"/>
+            </g>
+          </svg>
         </div>
 
-        <!-- Reloj en vivo -->
-        <div class="text-right bg-[#040a18]/80 border border-[#00aeef]/30 px-3 py-1.5 rounded-2xl">
-          <div id="liveClock" class="text-sm font-extrabold text-[#00aeef] tabular-nums tracking-tight">--:--:--</div>
-          <div class="text-[9px] text-slate-400 uppercase tracking-widest font-bold">Hora Actual</div>
+        <!-- Controles de Perfil y Reloj -->
+        <div class="flex items-center gap-2">
+          <button type="button" id="roleBadgeBtn" onclick="openRoleModal()"
+            class="bg-[#040a18]/90 border border-white/15 hover:border-[#00aeef]/50 px-2.5 py-1.5 rounded-2xl text-right transition-all">
+            <div id="roleLabelTop" class="text-[10px] font-extrabold text-[#00aeef] uppercase tracking-wider flex items-center justify-end gap-1">
+              <span>👤 Cliente</span>
+            </div>
+            <div id="syncStatusText" class="text-[9px] text-slate-400 font-medium">Cambiar acceso</div>
+          </button>
+
+          <div class="text-right bg-[#040a18]/80 border border-[#00aeef]/30 px-2.5 py-1.5 rounded-2xl">
+            <div id="liveClock" class="text-xs font-extrabold text-[#00aeef] tabular-nums tracking-tight">--:--</div>
+            <div class="text-[8px] text-slate-400 uppercase tracking-widest font-bold">Hora</div>
+          </div>
         </div>
       </div>
 
       <div class="mt-2 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] relative z-10">
         <span class="text-slate-200 font-semibold italic">Viaja seguro, <span class="text-[#00aeef] font-bold">llega tranquilo</span></span>
-        <span class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-300 bg-white/5 px-2 py-0.5 rounded-full border border-white/10">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#00aeef]"></span> Máx. 4 Pasajeros • A/C
+        <span id="connectionPill" class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/25">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> En línea
         </span>
       </div>
     </header>
+
+    <!-- Barra Exclusiva Administrador -->
+    <div id="adminToolbar" class="hidden brand-card rounded-2xl p-3 border-[#e31b23]/50 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#e31b23] animate-pulse"></span>
+        <div>
+          <div class="text-xs font-extrabold text-white">Panel Administrador</div>
+          <div id="cloudLastSync" class="text-[10px] text-slate-300">Listo para sincronizar cambios</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="openCloudSettingsModal()"
+          class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-bold text-white">
+          ⚙️ Config
+        </button>
+        <button type="button" onclick="openManageModal()"
+          class="px-2.5 py-1.5 rounded-xl bg-[#00aeef] hover:bg-sky-400 text-[11px] font-extrabold text-slate-950">
+          + Rutas
+        </button>
+      </div>
+    </div>
 
     <!-- Paso 1: Tipo de Servicio -->
     <section class="brand-card rounded-3xl p-4 space-y-3">
       <div class="flex items-center justify-between">
         <label class="text-[11px] font-extrabold uppercase tracking-wider text-[#00aeef] flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-[#00aeef]"></span>
-          1. Tipo de Servicio
+          1. ¿Qué traslado necesitas?
         </label>
-        <span class="text-[10px] text-slate-400 font-medium">Agendados y Urgencias</span>
+        <span class="text-[10px] text-slate-400 font-medium">Villa Juárez</span>
       </div>
+
       <div class="grid grid-cols-2 gap-2.5">
         <button id="btnLocal" type="button" onclick="setServiceType('local')"
           class="flex flex-col items-center justify-center p-3.5 rounded-2xl border border-slate-700/80 bg-[#050d21]/70 transition-all text-center brand-glow-active">
@@ -110,8 +163,8 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
           </div>
-          <span class="font-bold text-sm text-white">Servicio Local</span>
-          <span class="text-[11px] text-slate-300 mt-0.5">Base $80 • Redondeo $50</span>
+          <span class="font-bold text-sm text-white">Local Villa Juárez</span>
+          <span id="localBtnSubtext" class="text-[11px] text-slate-300 mt-0.5">$80 Día • $100 Noche • $150 Mad.</span>
         </button>
 
         <button id="btnForaneo" type="button" onclick="setServiceType('foraneo')"
@@ -121,28 +174,27 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
             </svg>
           </div>
-          <span class="font-bold text-sm text-white">Servicio Foráneo</span>
-          <span class="text-[11px] text-slate-300 mt-0.5">56 destinos o $14/km</span>
+          <span class="font-bold text-sm text-white">Viaje Foráneo</span>
+          <span id="foraneoBtnSubtext" class="text-[11px] text-slate-300 mt-0.5">Selecciona tu destino</span>
         </button>
       </div>
 
-      <!-- Panel de Destinos y Kilómetros (solo Foráneo) -->
+      <!-- Panel de Destinos (Foráneo) -->
       <div id="kmContainer" class="hidden pt-2 border-t border-white/10 space-y-3">
-        <!-- Buscador de Destinos Frecuentes -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <label for="destSearch" class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-[#e31b23]"></span>
-              Destino desde Villa Juárez (56 rutas)
+              Destino (Villa Juárez ↔ Destino)
             </label>
-            <button type="button" onclick="openManageModal()"
-              class="text-[11px] font-semibold text-[#00aeef] hover:text-sky-300 underline underline-offset-2">
-              Gestionar rutas
+            <button id="manageLinkBtn" type="button" onclick="openManageModal()"
+              class="hidden text-[11px] font-semibold text-[#00aeef] hover:text-sky-300 underline underline-offset-2">
+              Editar lista
             </button>
           </div>
 
           <div class="relative">
-            <input id="destSearch" type="text" placeholder="Buscar destino (ej. Aeropuerto, Centro, Altata...)"
+            <input id="destSearch" type="text" placeholder="Escribe o elige un destino..."
               oninput="handleSearchInput(this.value)"
               class="w-full bg-[#040a18] border border-slate-700 focus:border-[#00aeef] rounded-xl pl-9 pr-9 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition-colors" />
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#00aeef] absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -155,57 +207,63 @@
             </button>
           </div>
 
-          <!-- Lista Horizontal de Destinos Frecuentes -->
+          <!-- Lista Horizontal de Destinos -->
           <div id="presetChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 pt-0.5"></div>
         </div>
 
-        <!-- Insignia de Destino Registrado con Tarifa Fija -->
-        <div id="registeredBadge" class="hidden bg-emerald-500/15 border border-emerald-400/40 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span class="text-emerald-200 font-semibold">Destino Registrado • Tarifa base día:</span>
-          </div>
-          <span id="registeredBaseText" class="font-extrabold text-emerald-300 tabular-nums">$0</span>
+        <!-- Aviso para Cliente cuando escribe algo que no está en lista -->
+        <div id="clientCustomNotice" class="hidden bg-[#00aeef]/10 border border-[#00aeef]/30 rounded-xl p-3 text-xs text-sky-200">
+          Este destino no aparece en la lista rápida. Selecciona uno de los botones de arriba o mándanos WhatsApp para cotizarte al momento.
         </div>
 
-        <!-- Kilómetros del recorrido -->
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <label for="kmInput" class="text-xs font-medium text-slate-300">Distancia (km)</label>
-            <span id="rateTypeHint" class="text-[11px] font-semibold text-[#00aeef]">$14.00 MXN / km</span>
-          </div>
-          <div class="relative flex items-center">
-            <input id="kmInput" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ej. 28"
-              oninput="handleManualKmInput()"
-              class="w-full bg-[#040a18] border border-slate-700 focus:border-[#00aeef] rounded-2xl px-4 py-3 text-xl font-bold text-white placeholder-slate-600 outline-none transition-colors pr-14" />
-            <span class="absolute right-4 text-sm font-bold text-slate-400">KM</span>
-          </div>
-        </div>
-
-        <!-- Botón rápido para guardar destino nuevo -->
-        <div id="saveNewBanner" class="hidden bg-[#00aeef]/10 border border-[#00aeef]/30 rounded-2xl p-3 flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <div class="text-xs text-sky-200 leading-tight">
-              ¿Guardar <strong id="saveNewNamePreview" class="text-white">este destino</strong> (<span id="saveNewKmPreview">0</span> km)?
+        <!-- SECCIÓN EXCLUSIVA OPERADORES (Invitado + Admin): Kilómetros y Cálculo Libre -->
+        <div id="operatorKmSection" class="hidden space-y-3 pt-1">
+          <div id="registeredBadge" class="hidden bg-emerald-500/15 border border-emerald-400/40 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span class="text-emerald-200 font-semibold">Tarifa registrada (Día):</span>
             </div>
-            <button type="button" onclick="saveCurrentAsPreset()"
-              class="shrink-0 bg-[#00aeef] hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl transition-colors">
-              + Guardar
-            </button>
+            <span id="registeredBaseText" class="font-extrabold text-emerald-300 tabular-nums">$0</span>
           </div>
-          <div class="flex items-center gap-2">
-            <label for="customBasePriceInput" class="text-[11px] text-slate-300 shrink-0">Tarifa fija día (opcional):</label>
-            <input id="customBasePriceInput" type="number" inputmode="numeric" step="10" placeholder="Auto ($14/km)"
-              class="w-full bg-[#040a18] border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white placeholder-slate-500 outline-none" />
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="kmInput" class="text-xs font-medium text-slate-300">Distancia (km)</label>
+              <span id="rateTypeHint" class="text-[11px] font-semibold text-[#00aeef]">$14.00 MXN / km</span>
+            </div>
+            <div class="relative flex items-center">
+              <input id="kmInput" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ej. 28"
+                oninput="handleManualKmInput()"
+                class="w-full bg-[#040a18] border border-slate-700 focus:border-[#00aeef] rounded-2xl px-4 py-2.5 text-lg font-bold text-white placeholder-slate-600 outline-none transition-colors pr-14" />
+              <span class="absolute right-4 text-xs font-bold text-slate-400">KM</span>
+            </div>
+          </div>
+
+          <!-- Guardar nuevo destino (SOLO ADMIN) -->
+          <div id="saveNewBanner" class="hidden bg-[#00aeef]/10 border border-[#00aeef]/30 rounded-2xl p-3 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs text-sky-200 leading-tight">
+                ¿Guardar <strong id="saveNewNamePreview" class="text-white">destino</strong> (<span id="saveNewKmPreview">0</span> km) en la nube?
+              </div>
+              <button type="button" onclick="saveCurrentAsPreset()"
+                class="shrink-0 bg-[#00aeef] hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-3 py-1.5 rounded-xl transition-colors">
+                + Guardar
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="customBasePriceInput" class="text-[11px] text-slate-300 shrink-0">Tarifa día ($):</label>
+              <input id="customBasePriceInput" type="number" inputmode="numeric" step="10" placeholder="Auto ($14/km)"
+                class="w-full bg-[#040a18] border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white placeholder-slate-500 outline-none" />
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Selector de Modo de Redondeo (Aplica tanto a Local como Foráneo) -->
-      <div class="pt-2 border-t border-white/10 space-y-1.5">
+      <!-- Selector de Modo de Redondeo (SOLO OPERADORES: Invitado + Admin) -->
+      <div id="operatorRoundingSection" class="hidden pt-2 border-t border-white/10 space-y-1.5">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Modo de Redondeo</span>
-          <span id="roundingHint" class="text-[10px] text-[#00aeef] font-medium">Múltiplos de $50 MXN</span>
+          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Redondeo Foráneo</span>
+          <span id="roundingHint" class="text-[10px] text-[#00aeef] font-medium">Local es fijo ($80/$100/$150)</span>
         </div>
         <div class="grid grid-cols-3 gap-1.5 bg-[#040a18] p-1 rounded-xl border border-slate-800">
           <button type="button" id="roundNearest" onclick="setRoundingMode('nearest')"
@@ -232,11 +290,11 @@
       <div class="flex items-center justify-between">
         <label class="text-[11px] font-extrabold uppercase tracking-wider text-[#00aeef] flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-[#00aeef]"></span>
-          2. Horario / Turno
+          2. Horario del Viaje
         </label>
         <button id="btnAutoTime" type="button" onclick="enableAutoTime()"
           class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#00aeef]/15 text-[#00aeef] border border-[#00aeef]/40 transition-all">
-          ● Hora Actual (Auto)
+          ● Hora Actual
         </button>
       </div>
 
@@ -248,7 +306,7 @@
           </svg>
           <span class="text-xs font-bold text-white">Día</span>
           <span class="text-[10px] text-slate-400 mt-0.5 leading-tight">6:00am - 5:59pm</span>
-          <span class="mt-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#00aeef]/20 text-[#00aeef]">Normal (0%)</span>
+          <span class="operator-only hidden mt-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#00aeef]/20 text-[#00aeef]">Normal (0%)</span>
         </button>
 
         <button id="shiftNocturno" type="button" onclick="selectManualShift('nocturno')"
@@ -258,7 +316,7 @@
           </svg>
           <span class="text-xs font-bold text-white">Nocturno</span>
           <span class="text-[10px] text-slate-400 mt-0.5 leading-tight">6:00pm - 10:59pm</span>
-          <span class="mt-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#e31b23]/20 text-[#ff6b72]">+30%</span>
+          <span class="operator-only hidden mt-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#e31b23]/20 text-[#ff6b72]">+30% / $100 Loc</span>
         </button>
 
         <button id="shiftMadrugada" type="button" onclick="selectManualShift('madrugada')"
@@ -268,13 +326,12 @@
           </svg>
           <span class="text-xs font-bold text-white">Madrugada</span>
           <span class="text-[10px] text-slate-400 mt-0.5 leading-tight">11:00pm - 5:59am</span>
-          <span class="mt-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#e31b23]/25 text-[#ff6b72]">+60%</span>
+          <span class="operator-only hidden mt-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#e31b23]/25 text-[#ff6b72]">+60% / $150 Loc</span>
         </button>
       </div>
 
-      <!-- Selector de hora personalizada -->
       <div class="pt-1 flex items-center justify-between gap-2">
-        <label for="customTimeInput" class="text-xs text-slate-400">O programar hora exacta:</label>
+        <label for="customTimeInput" class="text-xs text-slate-400">O elige hora programada:</label>
         <input id="customTimeInput" type="time" onchange="setCustomTime(this.value)"
           class="bg-[#040a18] border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-white outline-none focus:border-[#00aeef]" />
       </div>
@@ -285,9 +342,9 @@
       <div class="absolute -right-12 -bottom-12 w-40 h-40 bg-[#00aeef]/10 rounded-full blur-2xl pointer-events-none"></div>
 
       <div class="flex items-center justify-between gap-2">
-        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Total a Cobrar</span>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Costo Estimado del Viaje</span>
         <span id="activeShiftBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#00aeef]/15 text-[#00aeef] border border-[#00aeef]/30">
-          Turno Día (+0%)
+          Turno Día
         </span>
       </div>
 
@@ -297,18 +354,30 @@
         <span class="text-sm font-bold text-slate-400">MXN</span>
       </div>
 
-      <!-- Desglose -->
-      <div class="bg-[#040a18]/80 rounded-2xl p-3.5 space-y-2 border border-white/10 text-xs">
-        <div id="routeSummaryRow" class="hidden justify-between text-sky-200 pb-1.5 border-b border-white/10">
-          <span>Ruta:</span>
-          <span id="routeSummaryText" class="font-bold text-white text-right">Villa Juárez → Destino</span>
+      <!-- Resumen para Cliente Final (Simple y claro) -->
+      <div id="clientSummaryBox" class="bg-[#040a18]/80 rounded-2xl p-3.5 space-y-1.5 border border-white/10 text-xs">
+        <div class="flex justify-between text-slate-300">
+          <span>Trayecto:</span>
+          <span id="clientRouteText" class="font-bold text-white text-right">Servicio Local en Villa Juárez</span>
         </div>
         <div class="flex justify-between text-slate-300">
-          <span id="baseLabel">Tarifa base (Servicio Local):</span>
+          <span>Horario seleccionado:</span>
+          <span id="clientShiftText" class="font-semibold text-[#00aeef]">Turno Día (6:00am - 5:59pm)</span>
+        </div>
+      </div>
+
+      <!-- Desglose Técnico (SOLO OPERADORES: Invitado + Admin) -->
+      <div id="operatorBreakdownBox" class="hidden bg-[#040a18]/80 rounded-2xl p-3.5 space-y-2 border border-white/10 text-xs">
+        <div id="routeSummaryRow" class="hidden justify-between text-sky-200 pb-1.5 border-b border-white/10">
+          <span>Ruta:</span>
+          <span id="routeSummaryText" class="font-bold text-white text-right">Villa Juárez ↔ Destino</span>
+        </div>
+        <div class="flex justify-between text-slate-300">
+          <span id="baseLabel">Tarifa base:</span>
           <span id="baseAmount" class="font-semibold text-white tabular-nums">$80.00</span>
         </div>
         <div class="flex justify-between text-slate-300">
-          <span id="surchargeLabel">Recargo por horario (0%):</span>
+          <span id="surchargeLabel">Ajuste por horario:</span>
           <span id="surchargeAmount" class="font-semibold text-[#ff6b72] tabular-nums">+$0.00</span>
         </div>
         <div id="subtotalRow" class="hidden justify-between text-slate-400">
@@ -316,19 +385,31 @@
           <span id="subtotalAmount" class="font-medium tabular-nums">$0.00</span>
         </div>
         <div id="roundingRow" class="hidden justify-between text-slate-300 pt-1.5 border-t border-white/10">
-          <span id="roundingLabel">Ajuste redondeo ($50):</span>
+          <span id="roundingLabel">Redondeo ($50):</span>
           <span id="roundingAmount" class="font-semibold text-[#00aeef] tabular-nums">+$0.00</span>
         </div>
       </div>
 
-      <!-- Botón WhatsApp -->
-      <button type="button" onclick="copyQuote()"
-        class="w-full py-3.5 px-4 rounded-2xl bg-[#25d366] hover:bg-[#20bd5a] active:scale-[0.99] text-slate-950 font-extrabold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#25d366]/20">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 fill-current" viewBox="0 0 24 24">
-          <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
-        </svg>
-        <span id="copyBtnText">Copiar Cotización para WhatsApp</span>
-      </button>
+      <!-- Botones de Acción -->
+      <div class="space-y-2">
+        <!-- Cliente: Abre directo WhatsApp con el mensaje listo -->
+        <button id="btnClientWhatsApp" type="button" onclick="sendWhatsAppClient()"
+          class="w-full py-3.5 px-4 rounded-2xl bg-[#25d366] hover:bg-[#20bd5a] active:scale-[0.99] text-slate-950 font-extrabold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#25d366]/20">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 fill-current" viewBox="0 0 24 24">
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+          </svg>
+          <span>Pedir este Viaje por WhatsApp</span>
+        </button>
+
+        <!-- Operadores: Copiar cotización al portapapeles -->
+        <button id="btnOperatorCopy" type="button" onclick="copyQuote()"
+          class="hidden w-full py-3.5 px-4 rounded-2xl bg-[#25d366] hover:bg-[#20bd5a] active:scale-[0.99] text-slate-950 font-extrabold text-sm transition-all items-center justify-center gap-2 shadow-lg shadow-[#25d366]/20">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 fill-current" viewBox="0 0 24 24">
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+          </svg>
+          <span id="copyBtnText">Copiar Cotización para WhatsApp</span>
+        </button>
+      </div>
 
       <!-- Pie de contacto -->
       <div class="pt-1 flex items-center justify-between text-[11px] text-slate-400 border-t border-white/10">
@@ -336,7 +417,7 @@
           <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-[#00aeef]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
           </svg>
-          Seguridad y confianza
+          Unidad Climatizada • Máx. 4 Pasajeros
         </span>
         <a href="https://wa.me/526672337885" target="_blank" class="font-bold text-slate-200 hover:text-[#25d366] transition-colors flex items-center gap-1">
           <span class="text-[#25d366]">📞</span> 667 233 7885
@@ -345,26 +426,123 @@
     </section>
   </div>
 
-  <!-- Modal para Gestionar Destinos -->
+  <!-- MODAL 1: Selección de Perfil / Acceso (Cliente, Invitado, Admin) -->
+  <div id="roleModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="brand-card rounded-3xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold text-white">Tipo de Acceso</h2>
+          <p class="text-[11px] text-slate-400">Elige tu perfil en Uber Macías</p>
+        </div>
+        <button type="button" onclick="closeRoleModal()" class="p-1.5 rounded-xl bg-white/5 text-slate-300 hover:text-white">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <button type="button" onclick="switchRoleDirect('cliente')"
+          class="w-full p-3 rounded-2xl bg-[#040a18] border border-white/10 hover:border-[#00aeef] text-left flex items-center justify-between">
+          <div>
+            <div class="text-xs font-extrabold text-white">👤 Vista Cliente</div>
+            <div class="text-[11px] text-slate-400">Cotizador simple de destinos sin datos técnicos</div>
+          </div>
+          <span class="text-[10px] font-bold text-[#00aeef]">Libre</span>
+        </button>
+
+        <div class="p-3 rounded-2xl bg-[#040a18] border border-white/10 space-y-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs font-extrabold text-white">🚖 Compañero / Invitado</div>
+              <div class="text-[11px] text-slate-400">Calculadora con km, $14/km y desglose</div>
+            </div>
+            <span class="text-[10px] font-bold text-amber-400">PIN</span>
+          </div>
+          <div class="flex gap-2">
+            <input id="pinInput" type="password" inputmode="numeric" placeholder="Ingresa PIN (Compañero o Admin)"
+              class="w-full bg-[#07132c] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-[#00aeef]" />
+            <button type="button" onclick="verifyPinAccess()"
+              class="shrink-0 px-4 py-2 rounded-xl bg-[#00aeef] hover:bg-sky-400 text-slate-950 font-extrabold text-xs">
+              Entrar
+            </button>
+          </div>
+          <p id="pinErrorMsg" class="hidden text-[11px] text-[#ff6b72] font-semibold">PIN incorrecto. Intenta de nuevo.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Configuración Nube (Firebase) y PINs (SOLO ADMIN) -->
+  <div id="cloudSettingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="brand-card rounded-3xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div>
+          <h2 class="text-base font-extrabold text-white">⚙️ Configuración Administrador</h2>
+          <p class="text-[11px] text-slate-400">Nube Firebase, tarifas base y claves de acceso</p>
+        </div>
+        <button type="button" onclick="closeCloudSettingsModal()" class="p-1.5 rounded-xl bg-white/5 text-slate-300 hover:text-white">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">URL de Firebase Realtime Database</label>
+          <input id="cfgFirebaseUrl" type="url" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com"
+            class="w-full bg-[#040a18] border border-slate-700 rounded-xl px-3 py-2 text-white placeholder-slate-500 outline-none focus:border-[#00aeef]" />
+          <p class="text-[10px] text-slate-400 mt-1">Al guardar aquí, todos tus compañeros y clientes sincronizarán tus tarifas al conectarse a internet.</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Local Día ($)</label>
+            <input id="cfgLocalDia" type="number" class="w-full bg-[#040a18] border border-slate-700 rounded-xl px-2.5 py-2 text-white outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Local Noche ($)</label>
+            <input id="cfgLocalNoche" type="number" class="w-full bg-[#040a18] border border-slate-700 rounded-xl px-2.5 py-2 text-white outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Local Mad. ($)</label>
+            <input id="cfgLocalMad" type="number" class="w-full bg-[#040a18] border border-slate-700 rounded-xl px-2.5 py-2 text-white outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Tarifa / km ($)</label>
+            <input id="cfgKmRate" type="number" step="0.5" class="w-full bg-[#040a18] border border-slate-700 rounded-xl px-2.5 py-2 text-white outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">PIN Invitado</label>
+            <input id="cfgGuestPin" type="text" class="w-full bg-[#040a18] border border-slate-700 rounded-xl px-2.5 py-2 text-white outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">PIN Admin</label>
+            <input id="cfgAdminPin" type="text" class="w-full bg-[#040a18] border border-slate-700 rounded-xl px-2.5 py-2 text-white outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="saveAdminSettings()"
+          class="w-full py-2.5 rounded-xl bg-[#00aeef] hover:bg-sky-400 text-slate-950 font-extrabold text-xs">
+          Guardar y Sincronizar Nube
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Gestionar Destinos (SOLO ADMIN) -->
   <div id="manageModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="brand-card rounded-3xl w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b border-white/10 flex items-center justify-between">
         <div>
-          <h2 class="text-base font-bold text-white">Destinos desde Villa Juárez</h2>
-          <p class="text-[11px] text-slate-400">Tarifas registradas y rutas personalizadas</p>
+          <h2 class="text-base font-bold text-white">Gestionar Destinos (Admin)</h2>
+          <p class="text-[11px] text-slate-400">Los cambios se sincronizan con tus compañeros</p>
         </div>
-        <button type="button" onclick="closeManageModal()" class="p-1.5 rounded-xl bg-white/5 text-slate-300 hover:text-white">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+        <button type="button" onclick="closeManageModal()" class="p-1.5 rounded-xl bg-white/5 text-slate-300 hover:text-white">✕</button>
       </div>
 
-      <!-- Agregar nuevo destino -->
       <div class="p-4 bg-[#040a18]/90 border-b border-white/10 space-y-2">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-[#00aeef]">Agregar nuevo destino</div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#00aeef]">Agregar o actualizar destino</div>
         <div class="grid grid-cols-12 gap-2">
-          <input id="modalNewName" type="text" placeholder="Nombre del lugar"
+          <input id="modalNewName" type="text" placeholder="Nombre del destino"
             class="col-span-6 bg-[#07132c] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-[#00aeef]" />
           <input id="modalNewKm" type="number" inputmode="decimal" step="0.1" placeholder="Km"
             class="col-span-3 bg-[#07132c] border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-[#00aeef]" />
@@ -373,11 +551,10 @@
         </div>
         <button type="button" onclick="addDestinationFromModal()"
           class="w-full py-2 rounded-xl bg-[#00aeef] hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition-colors">
-          + Agregar Ruta
+          + Guardar Ruta y Subir a la Nube
         </button>
       </div>
 
-      <!-- Lista de destinos guardados -->
       <div id="manageList" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
 
       <div class="p-3 border-t border-white/10 flex justify-between items-center bg-[#040a18]">
@@ -392,9 +569,24 @@
   </div>
 
   <script>
-    const LOCAL_BASE = 80;
-    const KM_RATE = 14;
-    const STORAGE_KEY = 'uber_macias_destinos_v2';
+    // ==========================================
+    // CONFIGURACIÓN INICIAL (Puedes cambiarla desde el Panel Admin)
+    // ==========================================
+    const DEFAULT_FIREBASE_URL = ''; // Pega aquí tu URL de Firebase si deseas que venga fija (ej: https://tu-app-default-rtdb.firebaseio.com)
+    const STORAGE_DESTINATIONS = 'uber_macias_destinos_v3';
+    const STORAGE_CONFIG = 'uber_macias_config_v3';
+    const STORAGE_ROLE = 'uber_macias_role_v3';
+
+    const DEFAULT_CONFIG = {
+      firebaseUrl: DEFAULT_FIREBASE_URL,
+      localDia: 80,
+      localNoche: 100,
+      localMadrugada: 150,
+      kmRate: 14,
+      guestPin: '2026',
+      adminPin: '1989',
+      updatedAt: 0
+    };
 
     const DEFAULT_DESTINATIONS = [
       { name: 'Aeropuerto', km: 24, basePrice: 350 },
@@ -455,23 +647,43 @@
       { name: 'Villamoros', km: 15, basePrice: 200 }
     ];
 
+    let appConfig = loadConfig();
     let destinations = loadDestinations();
+    let currentRole = localStorage.getItem(STORAGE_ROLE) || 'cliente'; // 'cliente' | 'invitado' | 'admin'
     let serviceType = 'local';
     let shiftMode = 'auto';
     let activeShift = 'dia';
     let roundingMode = 'nearest';
     let selectedDestinationName = '';
     let selectedRegisteredPrice = null;
+    let deferredPrompt = null;
 
     const SHIFTS = {
-      dia: { name: 'Turno Día', rate: 0, label: '+0%' },
-      nocturno: { name: 'Turno Nocturno', rate: 0.30, label: '+30%' },
-      madrugada: { name: 'Turno Madrugada', rate: 0.60, label: '+60%' }
+      dia: { name: 'Turno Día', range: '6:00am - 5:59pm', rate: 0, label: '+0%' },
+      nocturno: { name: 'Turno Nocturno', range: '6:00pm - 10:59pm', rate: 0.30, label: '+30%' },
+      madrugada: { name: 'Turno Madrugada', range: '11:00pm - 5:59am', rate: 0.60, label: '+60%' }
     };
+
+    // ==========================================
+    // PERSISTENCIA LOCAL Y NUBE (FIREBASE)
+    // ==========================================
+    function loadConfig() {
+      try {
+        const saved = localStorage.getItem(STORAGE_CONFIG);
+        if (saved) return { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
+      } catch (e) {}
+      return { ...DEFAULT_CONFIG };
+    }
+
+    function saveLocalConfig() {
+      try {
+        localStorage.setItem(STORAGE_CONFIG, JSON.stringify(appConfig));
+      } catch (e) {}
+    }
 
     function loadDestinations() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = localStorage.getItem(STORAGE_DESTINATIONS);
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -480,13 +692,199 @@
       return [...DEFAULT_DESTINATIONS];
     }
 
-    function persistDestinations() {
+    function persistDestinations(syncToCloud = false) {
       try {
         destinations.sort((a, b) => a.name.localeCompare(b.name, 'es'));
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(destinations));
+        localStorage.setItem(STORAGE_DESTINATIONS, JSON.stringify(destinations));
+        if (syncToCloud && currentRole === 'admin') {
+          pushDataToFirebase();
+        }
       } catch (e) {}
     }
 
+    function getCleanFirebaseUrl() {
+      const raw = (appConfig.firebaseUrl || '').trim();
+      if (!raw) return '';
+      return raw.endsWith('/') ? raw.slice(0, -1) : raw;
+    }
+
+    async function pushDataToFirebase() {
+      const baseUrl = getCleanFirebaseUrl();
+      if (!baseUrl) {
+        document.getElementById('cloudLastSync').textContent = 'Guardado local (falta URL Firebase)';
+        return;
+      }
+      try {
+        document.getElementById('cloudLastSync').textContent = 'Subiendo cambios a la nube...';
+        appConfig.updatedAt = Date.now();
+        saveLocalConfig();
+        const payload = {
+          config: appConfig,
+          destinations: destinations
+        };
+        const res = await fetch(`${baseUrl}/uber_macias_tarifas.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          document.getElementById('cloudLastSync').textContent = '✓ Sincronizado en la nube';
+        } else {
+          document.getElementById('cloudLastSync').textContent = 'Error al subir a Firebase';
+        }
+      } catch (e) {
+        document.getElementById('cloudLastSync').textContent = 'Sin conexión (se guardó local)';
+      }
+    }
+
+    async function pullDataFromFirebase() {
+      const baseUrl = getCleanFirebaseUrl();
+      if (!baseUrl || !navigator.onLine) return;
+      try {
+        const res = await fetch(`${baseUrl}/uber_macias_tarifas.json?t=${Date.now()}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data) return;
+
+        if (data.config && (!appConfig.updatedAt || data.config.updatedAt >= appConfig.updatedAt)) {
+          appConfig = { ...appConfig, ...data.config };
+          saveLocalConfig();
+        }
+        if (Array.isArray(data.destinations) && data.destinations.length > 0) {
+          destinations = data.destinations;
+          localStorage.setItem(STORAGE_DESTINATIONS, JSON.stringify(destinations));
+        }
+        applyRoleUI();
+        renderPresetChips(document.getElementById('destSearch').value);
+        calculate();
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // GESTIÓN DE ROLES (CLIENTE / INVITADO / ADMIN)
+    // ==========================================
+    function openRoleModal() {
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinErrorMsg').classList.add('hidden');
+      document.getElementById('roleModal').classList.remove('hidden');
+    }
+
+    function closeRoleModal() {
+      document.getElementById('roleModal').classList.add('hidden');
+    }
+
+    function switchRoleDirect(role) {
+      currentRole = role;
+      localStorage.setItem(STORAGE_ROLE, role);
+      closeRoleModal();
+      applyRoleUI();
+      calculate();
+    }
+
+    function verifyPinAccess() {
+      const entered = document.getElementById('pinInput').value.trim();
+      if (entered === appConfig.adminPin) {
+        switchRoleDirect('admin');
+      } else if (entered === appConfig.guestPin) {
+        switchRoleDirect('invitado');
+      } else {
+        document.getElementById('pinErrorMsg').classList.remove('hidden');
+      }
+    }
+
+    function applyRoleUI() {
+      const isOperator = currentRole === 'invitado' || currentRole === 'admin';
+      const isAdmin = currentRole === 'admin';
+
+      // Etiqueta superior
+      const roleLabel = document.getElementById('roleLabelTop');
+      if (isAdmin) {
+        roleLabel.innerHTML = '<span>👑 Admin</span>';
+        roleLabel.className = 'text-[10px] font-extrabold text-[#ff6b72] uppercase tracking-wider flex items-center justify-end gap-1';
+      } else if (currentRole === 'invitado') {
+        roleLabel.innerHTML = '<span>🚖 Compañero</span>';
+        roleLabel.className = 'text-[10px] font-extrabold text-amber-400 uppercase tracking-wider flex items-center justify-end gap-1';
+      } else {
+        roleLabel.innerHTML = '<span>👤 Cliente</span>';
+        roleLabel.className = 'text-[10px] font-extrabold text-[#00aeef] uppercase tracking-wider flex items-center justify-end gap-1';
+      }
+
+      // Barra Admin
+      document.getElementById('adminToolbar').classList.toggle('hidden', !isAdmin);
+      document.getElementById('manageLinkBtn').classList.toggle('hidden', !isAdmin);
+
+      // Secciones exclusivas de Operadores (Invitado + Admin)
+      document.getElementById('operatorKmSection').classList.toggle('hidden', !isOperator);
+      document.getElementById('operatorRoundingSection').classList.toggle('hidden', !isOperator);
+      document.getElementById('operatorBreakdownBox').classList.toggle('hidden', !isOperator);
+      document.getElementById('clientSummaryBox').classList.toggle('hidden', isOperator);
+
+      // Botones WhatsApp (Cliente vs Operador)
+      const btnClient = document.getElementById('btnClientWhatsApp');
+      const btnOp = document.getElementById('btnOperatorCopy');
+      if (isOperator) {
+        btnClient.classList.add('hidden');
+        btnOp.classList.remove('hidden');
+        btnOp.classList.add('flex');
+      } else {
+        btnClient.classList.remove('hidden');
+        btnOp.classList.add('hidden');
+        btnOp.classList.remove('flex');
+      }
+
+      // Badges de porcentaje en turnos
+      document.querySelectorAll('.operator-only').forEach(el => {
+        el.classList.toggle('hidden', !isOperator);
+      });
+
+      // Subtextos de botones principales
+      document.getElementById('localBtnSubtext').textContent =
+        `$${appConfig.localDia} Día • $${appConfig.localNoche} Noche • $${appConfig.localMadrugada} Mad.`;
+      document.getElementById('foraneoBtnSubtext').textContent = isOperator
+        ? `Rutas o $${appConfig.kmRate}/km`
+        : 'Selecciona tu destino';
+
+      renderPresetChips(document.getElementById('destSearch').value);
+      checkSaveNewBanner();
+    }
+
+    // ==========================================
+    // CONFIGURACIÓN ADMIN
+    // ==========================================
+    function openCloudSettingsModal() {
+      document.getElementById('cfgFirebaseUrl').value = appConfig.firebaseUrl || '';
+      document.getElementById('cfgLocalDia').value = appConfig.localDia;
+      document.getElementById('cfgLocalNoche').value = appConfig.localNoche;
+      document.getElementById('cfgLocalMad').value = appConfig.localMadrugada;
+      document.getElementById('cfgKmRate').value = appConfig.kmRate;
+      document.getElementById('cfgGuestPin').value = appConfig.guestPin;
+      document.getElementById('cfgAdminPin').value = appConfig.adminPin;
+      document.getElementById('cloudSettingsModal').classList.remove('hidden');
+    }
+
+    function closeCloudSettingsModal() {
+      document.getElementById('cloudSettingsModal').classList.add('hidden');
+    }
+
+    function saveAdminSettings() {
+      appConfig.firebaseUrl = document.getElementById('cfgFirebaseUrl').value.trim();
+      appConfig.localDia = parseFloat(document.getElementById('cfgLocalDia').value) || 80;
+      appConfig.localNoche = parseFloat(document.getElementById('cfgLocalNoche').value) || 100;
+      appConfig.localMadrugada = parseFloat(document.getElementById('cfgLocalMad').value) || 150;
+      appConfig.kmRate = parseFloat(document.getElementById('cfgKmRate').value) || 14;
+      appConfig.guestPin = document.getElementById('cfgGuestPin').value.trim() || '2026';
+      appConfig.adminPin = document.getElementById('cfgAdminPin').value.trim() || '1989';
+
+      saveLocalConfig();
+      pushDataToFirebase();
+      closeCloudSettingsModal();
+      applyRoleUI();
+      calculate();
+    }
+
+    // ==========================================
+    // LÓGICA DE DESTINOS Y CÁLCULO
+    // ==========================================
     function getShiftFromHour(hour) {
       if (hour >= 6 && hour < 18) return 'dia';
       if (hour >= 18 && hour < 23) return 'nocturno';
@@ -510,10 +908,15 @@
         ? destinations.filter(d => d.name.toLowerCase().includes(query))
         : destinations;
 
+      const isOperator = currentRole === 'invitado' || currentRole === 'admin';
       container.innerHTML = '';
 
       if (filtered.length === 0) {
-        container.innerHTML = `<span class="text-[11px] text-slate-400 italic py-1">No está en la lista. Ingresa los km abajo para cotizar o guardarlo.</span>`;
+        container.innerHTML = `<span class="text-[11px] text-slate-400 italic py-1">${
+          isOperator
+            ? 'No está en la lista. Ingresa los km abajo para cotizar o guardarlo.'
+            : 'Destino no encontrado en lista rápida.'
+        }</span>`;
         return;
       }
 
@@ -525,8 +928,13 @@
         btn.className = isSelected
           ? 'shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#00aeef] text-slate-950 shadow-md shadow-[#00aeef]/20 transition-all'
           : 'shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#050d21] border border-slate-700/80 text-slate-200 hover:border-[#00aeef]/60 transition-all';
-        const priceTag = dest.basePrice ? ` • $${dest.basePrice}` : '';
-        btn.textContent = `${dest.name} (${dest.km} km${priceTag})`;
+
+        if (isOperator) {
+          const priceTag = dest.basePrice ? ` • $${dest.basePrice}` : '';
+          btn.textContent = `${dest.name} (${dest.km} km${priceTag})`;
+        } else {
+          btn.textContent = dest.name;
+        }
         container.appendChild(btn);
       });
     }
@@ -537,6 +945,7 @@
       document.getElementById('destSearch').value = dest.name;
       document.getElementById('kmInput').value = dest.km;
       document.getElementById('clearSearchBtn').classList.remove('hidden');
+      document.getElementById('clientCustomNotice').classList.add('hidden');
       renderPresetChips(dest.name);
       checkSaveNewBanner();
       calculate();
@@ -544,20 +953,25 @@
 
     function handleSearchInput(val) {
       const clearBtn = document.getElementById('clearSearchBtn');
-      if (val.trim().length > 0) {
-        clearBtn.classList.remove('hidden');
-      } else {
-        clearBtn.classList.add('hidden');
-      }
+      clearBtn.classList.toggle('hidden', val.trim().length === 0);
 
       const exactMatch = destinations.find(d => d.name.toLowerCase() === val.trim().toLowerCase());
+      const isOperator = currentRole === 'invitado' || currentRole === 'admin';
+
       if (exactMatch) {
         selectedDestinationName = exactMatch.name;
         selectedRegisteredPrice = exactMatch.basePrice || null;
         document.getElementById('kmInput').value = exactMatch.km;
+        document.getElementById('clientCustomNotice').classList.add('hidden');
       } else {
         selectedDestinationName = val.trim();
         selectedRegisteredPrice = null;
+        if (!isOperator && val.trim().length > 0) {
+          document.getElementById('kmInput').value = '';
+          document.getElementById('clientCustomNotice').classList.remove('hidden');
+        } else {
+          document.getElementById('clientCustomNotice').classList.add('hidden');
+        }
       }
 
       renderPresetChips(val);
@@ -586,6 +1000,7 @@
       document.getElementById('destSearch').value = '';
       document.getElementById('kmInput').value = '';
       document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('clientCustomNotice').classList.add('hidden');
       renderPresetChips('');
       checkSaveNewBanner();
       calculate();
@@ -596,7 +1011,7 @@
       const nameVal = document.getElementById('destSearch').value.trim();
       const kmVal = parseFloat(document.getElementById('kmInput').value) || 0;
 
-      if (serviceType !== 'foraneo' || nameVal.length < 2 || kmVal <= 0) {
+      if (currentRole !== 'admin' || serviceType !== 'foraneo' || nameVal.length < 2 || kmVal <= 0) {
         banner.classList.add('hidden');
         return;
       }
@@ -612,18 +1027,17 @@
     }
 
     function saveCurrentAsPreset() {
+      if (currentRole !== 'admin') return;
       const nameVal = document.getElementById('destSearch').value.trim();
       const kmVal = parseFloat(document.getElementById('kmInput').value) || 0;
       const customPriceVal = parseFloat(document.getElementById('customBasePriceInput').value) || null;
       if (nameVal.length < 2 || kmVal <= 0) return;
 
       const newEntry = { name: nameVal, km: kmVal };
-      if (customPriceVal && customPriceVal > 0) {
-        newEntry.basePrice = customPriceVal;
-      }
+      if (customPriceVal && customPriceVal > 0) newEntry.basePrice = customPriceVal;
 
       destinations.push(newEntry);
-      persistDestinations();
+      persistDestinations(true);
       selectedDestinationName = nameVal;
       selectedRegisteredPrice = newEntry.basePrice || null;
       document.getElementById('customBasePriceInput').value = '';
@@ -641,11 +1055,9 @@
       };
 
       Object.keys(buttons).forEach(key => {
-        if (key === mode) {
-          buttons[key].className = 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-[#00aeef] text-slate-950 transition-all';
-        } else {
-          buttons[key].className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-all';
-        }
+        buttons[key].className = key === mode
+          ? 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-[#00aeef] text-slate-950 transition-all'
+          : 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-all';
       });
 
       calculate();
@@ -656,7 +1068,6 @@
       const btnLocal = document.getElementById('btnLocal');
       const btnForaneo = document.getElementById('btnForaneo');
       const kmContainer = document.getElementById('kmContainer');
-      const roundingHint = document.getElementById('roundingHint');
 
       if (type === 'local') {
         btnLocal.classList.add('brand-glow-active');
@@ -664,14 +1075,12 @@
         btnForaneo.classList.remove('brand-glow-active');
         btnForaneo.classList.add('text-slate-400');
         kmContainer.classList.add('hidden');
-        roundingHint.textContent = 'En turno día local es $80 exactos';
       } else {
         btnForaneo.classList.add('brand-glow-active');
         btnForaneo.classList.remove('text-slate-400');
         btnLocal.classList.remove('brand-glow-active');
         btnLocal.classList.add('text-slate-400');
         kmContainer.classList.remove('hidden');
-        roundingHint.textContent = 'Múltiplos de $50 MXN';
         renderPresetChips(document.getElementById('destSearch').value);
         checkSaveNewBanner();
       }
@@ -705,7 +1114,7 @@
       const btnAuto = document.getElementById('btnAutoTime');
       if (shiftMode === 'auto') {
         btnAuto.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#00aeef]/15 text-[#00aeef] border border-[#00aeef]/40 transition-all';
-        btnAuto.textContent = '● Hora Actual (Auto)';
+        btnAuto.textContent = '● Hora Actual';
       } else {
         btnAuto.className = 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/5 text-slate-300 border border-white/15 hover:text-white transition-all';
         btnAuto.textContent = 'Usar Hora Actual';
@@ -715,37 +1124,46 @@
         const el = document.getElementById('shift' + key.charAt(0).toUpperCase() + key.slice(1));
         el.classList.remove('brand-glow-active', 'crimson-glow-active');
         if (key === activeShift) {
-          if (key === 'dia') {
-            el.classList.add('brand-glow-active');
-          } else {
-            el.classList.add('crimson-glow-active');
-          }
+          el.classList.add(key === 'dia' ? 'brand-glow-active' : 'crimson-glow-active');
         }
       });
 
       const badge = document.getElementById('activeShiftBadge');
       const info = SHIFTS[activeShift];
-      badge.textContent = `${info.name} (${info.label})`;
-      if (activeShift === 'dia') {
-        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-[#00aeef]/15 text-[#00aeef] border border-[#00aeef]/30';
-      } else {
-        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-[#e31b23]/20 text-[#ff6b72] border border-[#e31b23]/40';
-      }
+      const isOperator = currentRole === 'invitado' || currentRole === 'admin';
+      badge.textContent = isOperator ? `${info.name} (${info.label})` : info.name;
+      badge.className = activeShift === 'dia'
+        ? 'text-xs font-bold px-2.5 py-1 rounded-full bg-[#00aeef]/15 text-[#00aeef] border border-[#00aeef]/30'
+        : 'text-xs font-bold px-2.5 py-1 rounded-full bg-[#e31b23]/20 text-[#ff6b72] border border-[#e31b23]/40';
     }
 
     function calculate() {
       const shiftInfo = SHIFTS[activeShift];
+      const isOperator = currentRole === 'invitado' || currentRole === 'admin';
+      const destInputVal = document.getElementById('destSearch').value.trim();
+
       let base = 0;
+      let surcharge = 0;
+      let subtotal = 0;
+      let total = 0;
+      let roundingDiff = 0;
       let baseLabelText = '';
-      const regBadge = document.getElementById('registeredBadge');
-      const rateHint = document.getElementById('rateTypeHint');
 
       if (serviceType === 'local') {
-        base = LOCAL_BASE;
-        baseLabelText = 'Tarifa base (Servicio Local):';
-        regBadge.classList.add('hidden');
+        // Tarifa local fija: $80 día, $100 noche, $150 madrugada
+        base = appConfig.localDia;
+        if (activeShift === 'dia') total = appConfig.localDia;
+        if (activeShift === 'nocturno') total = appConfig.localNoche;
+        if (activeShift === 'madrugada') total = appConfig.localMadrugada;
+        surcharge = total - base;
+        subtotal = total;
+        baseLabelText = `Tarifa fija Local (${shiftInfo.name}):`;
+        document.getElementById('registeredBadge').classList.add('hidden');
       } else {
         const km = parseFloat(document.getElementById('kmInput').value) || 0;
+        const regBadge = document.getElementById('registeredBadge');
+        const rateHint = document.getElementById('rateTypeHint');
+
         if (selectedRegisteredPrice !== null) {
           base = selectedRegisteredPrice;
           baseLabelText = `Tarifa registrada (${km} km):`;
@@ -754,35 +1172,40 @@
           rateHint.textContent = 'Tarifa fija registrada';
           rateHint.className = 'text-[11px] font-bold text-emerald-400';
         } else {
-          base = km * KM_RATE;
-          baseLabelText = `Tarifa base (${km} km × $${KM_RATE}):`;
+          base = km * appConfig.kmRate;
+          baseLabelText = `Tarifa base (${km} km × $${appConfig.kmRate}):`;
           regBadge.classList.add('hidden');
-          rateHint.textContent = '$14.00 MXN / km';
+          rateHint.textContent = `$${appConfig.kmRate.toFixed(2)} MXN / km`;
           rateHint.className = 'text-[11px] font-semibold text-[#00aeef]';
+        }
+
+        surcharge = base * shiftInfo.rate;
+        subtotal = base + surcharge;
+        total = subtotal;
+
+        const effectiveRounding = isOperator ? roundingMode : 'nearest';
+        if (subtotal > 0 && effectiveRounding !== 'exact') {
+          total = applyRounding(subtotal, effectiveRounding);
+          roundingDiff = total - subtotal;
         }
       }
 
-      const surcharge = base * shiftInfo.rate;
-      const subtotal = base + surcharge;
-      let total = subtotal;
-      let roundingDiff = 0;
-
-      const shouldApply50Rounding =
-        subtotal > 0 &&
-        roundingMode !== 'exact' &&
-        !(serviceType === 'local' && activeShift === 'dia');
-
-      if (shouldApply50Rounding) {
-        total = applyRounding(subtotal, roundingMode);
-        roundingDiff = total - subtotal;
+      // Actualizar vista Cliente Final
+      document.getElementById('clientShiftText').textContent = `${shiftInfo.name} (${shiftInfo.range})`;
+      if (serviceType === 'local') {
+        document.getElementById('clientRouteText').textContent = 'Servicio Local en Villa Juárez';
+      } else {
+        document.getElementById('clientRouteText').textContent = destInputVal
+          ? `Villa Juárez ↔ ${destInputVal}`
+          : 'Selecciona un destino arriba';
       }
 
+      // Actualizar desglose Operador
       const routeRow = document.getElementById('routeSummaryRow');
-      const destInputVal = document.getElementById('destSearch').value.trim();
       if (serviceType === 'foraneo' && destInputVal) {
         routeRow.classList.remove('hidden');
         routeRow.classList.add('flex');
-        document.getElementById('routeSummaryText').textContent = `Villa Juárez → ${destInputVal}`;
+        document.getElementById('routeSummaryText').textContent = `Villa Juárez ↔ ${destInputVal}`;
       } else {
         routeRow.classList.add('hidden');
         routeRow.classList.remove('flex');
@@ -790,13 +1213,15 @@
 
       document.getElementById('baseLabel').textContent = baseLabelText;
       document.getElementById('baseAmount').textContent = formatCurrency(base);
-      document.getElementById('surchargeLabel').textContent = `Recargo ${shiftInfo.name} (${shiftInfo.label}):`;
-      document.getElementById('surchargeAmount').textContent = '+' + formatCurrency(surcharge);
+      document.getElementById('surchargeLabel').textContent = serviceType === 'local'
+        ? `Ajuste horario fijo:`
+        : `Recargo ${shiftInfo.name} (${shiftInfo.label}):`;
+      document.getElementById('surchargeAmount').textContent = (surcharge >= 0 ? '+' : '-') + formatCurrency(Math.abs(surcharge));
 
       const subtotalRow = document.getElementById('subtotalRow');
       const roundingRow = document.getElementById('roundingRow');
 
-      if (shouldApply50Rounding && Math.abs(roundingDiff) > 0.001) {
+      if (serviceType === 'foraneo' && Math.abs(roundingDiff) > 0.001) {
         subtotalRow.classList.remove('hidden');
         subtotalRow.classList.add('flex');
         document.getElementById('subtotalAmount').textContent = formatCurrency(subtotal);
@@ -805,12 +1230,8 @@
         roundingRow.classList.add('flex');
         const modeText = roundingMode === 'up' ? 'hacia arriba $50' : 'múltiplo $50 cercano';
         document.getElementById('roundingLabel').textContent = `Redondeo (${modeText}):`;
-
         const sign = roundingDiff >= 0 ? '+' : '-';
         document.getElementById('roundingAmount').textContent = `${sign}${formatCurrency(Math.abs(roundingDiff))}`;
-        document.getElementById('roundingAmount').className = roundingDiff >= 0
-          ? 'font-semibold text-[#00aeef] tabular-nums'
-          : 'font-semibold text-emerald-400 tabular-nums';
       } else {
         subtotalRow.classList.add('hidden');
         subtotalRow.classList.remove('flex');
@@ -818,33 +1239,37 @@
         roundingRow.classList.remove('flex');
       }
 
-      const totalDisplay = Number.isInteger(total)
-        ? total.toLocaleString('es-MX')
-        : total.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      document.getElementById('totalPrice').textContent = totalDisplay;
+      // Total grande
+      if (serviceType === 'foraneo' && total === 0) {
+        document.getElementById('totalPrice').textContent = '---';
+      } else {
+        const totalDisplay = Number.isInteger(total)
+          ? total.toLocaleString('es-MX')
+          : total.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('totalPrice').textContent = totalDisplay;
+      }
     }
 
     function updateClockAndAutoShift() {
       const now = new Date();
-      const timeFormatted = now.toLocaleTimeString('es-MX', {
+      document.getElementById('liveClock').textContent = now.toLocaleTimeString('es-MX', {
         hour: '2-digit',
         minute: '2-digit',
-        second: '2-digit',
         hour12: true
       });
-      document.getElementById('liveClock').textContent = timeFormatted;
 
       if (shiftMode === 'auto') {
-        const currentShift = getShiftFromHour(now.getHours());
-        if (currentShift !== activeShift) {
-          activeShift = currentShift;
-        }
+        activeShift = getShiftFromHour(now.getHours());
         updateShiftUI();
         calculate();
       }
     }
 
+    // ==========================================
+    // GESTIÓN DE RUTAS (MODAL ADMIN)
+    // ==========================================
     function openManageModal() {
+      if (currentRole !== 'admin') return;
       renderManageList();
       document.getElementById('manageModal').classList.remove('hidden');
     }
@@ -861,7 +1286,7 @@
         item.className = 'flex items-center justify-between bg-[#040a18] border border-white/10 rounded-xl px-3 py-2';
         const priceBadge = dest.basePrice
           ? `<span class="text-emerald-400 font-bold ml-1.5">• $${dest.basePrice} día</span>`
-          : `<span class="text-slate-400 ml-1.5">• $14/km</span>`;
+          : `<span class="text-slate-400 ml-1.5">• $${appConfig.kmRate}/km</span>`;
         item.innerHTML = `
           <div>
             <div class="text-xs font-bold text-white">${dest.name}</div>
@@ -876,48 +1301,65 @@
     }
 
     function addDestinationFromModal() {
-      const nameInput = document.getElementById('modalNewName');
-      const kmInput = document.getElementById('modalNewKm');
-      const priceInput = document.getElementById('modalNewPrice');
-      const name = nameInput.value.trim();
-      const km = parseFloat(kmInput.value) || 0;
-      const basePrice = parseFloat(priceInput.value) || null;
-
+      if (currentRole !== 'admin') return;
+      const name = document.getElementById('modalNewName').value.trim();
+      const km = parseFloat(document.getElementById('modalNewKm').value) || 0;
+      const basePrice = parseFloat(document.getElementById('modalNewPrice').value) || null;
       if (name.length < 2 || km <= 0) return;
 
       const existingIdx = destinations.findIndex(d => d.name.toLowerCase() === name.toLowerCase());
       const newObj = { name, km };
       if (basePrice && basePrice > 0) newObj.basePrice = basePrice;
 
-      if (existingIdx >= 0) {
-        destinations[existingIdx] = newObj;
-      } else {
-        destinations.push(newObj);
-      }
+      if (existingIdx >= 0) destinations[existingIdx] = newObj;
+      else destinations.push(newObj);
 
-      persistDestinations();
-      nameInput.value = '';
-      kmInput.value = '';
-      priceInput.value = '';
+      persistDestinations(true);
+      document.getElementById('modalNewName').value = '';
+      document.getElementById('modalNewKm').value = '';
+      document.getElementById('modalNewPrice').value = '';
       renderManageList();
       renderPresetChips(document.getElementById('destSearch').value);
       checkSaveNewBanner();
     }
 
     function deleteDestination(index) {
+      if (currentRole !== 'admin') return;
       destinations.splice(index, 1);
-      persistDestinations();
+      persistDestinations(true);
       renderManageList();
       renderPresetChips(document.getElementById('destSearch').value);
       checkSaveNewBanner();
     }
 
     function resetDefaultDestinations() {
+      if (currentRole !== 'admin') return;
       destinations = [...DEFAULT_DESTINATIONS];
-      persistDestinations();
+      persistDestinations(true);
       renderManageList();
       renderPresetChips(document.getElementById('destSearch').value);
       checkSaveNewBanner();
+    }
+
+    // ==========================================
+    // WHATSAPP CLIENTE Y OPERADOR
+    // ==========================================
+    function sendWhatsAppClient() {
+      const shiftInfo = SHIFTS[activeShift];
+      const total = document.getElementById('totalPrice').textContent;
+      const destName = document.getElementById('destSearch').value.trim();
+
+      let trayecto = 'Servicio Local en Villa Juárez';
+      if (serviceType === 'foraneo') {
+        trayecto = destName ? `Villa Juárez ↔ ${destName}` : 'Traslado Foráneo (por cotizar)';
+      }
+
+      const priceLine = total === '---'
+        ? '• Solicito cotización para este destino'
+        : `• *Tarifa estimada: $${total} MXN*`;
+
+      const msg = `Hola *Uber Macías*, me gustaría solicitar un traslado:\n• Trayecto: ${trayecto}\n• Horario: ${shiftInfo.name}\n${priceLine}`;
+      window.open(`https://wa.me/526672337885?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     function copyQuote() {
@@ -929,7 +1371,7 @@
       let servicioTxt = 'Servicio Local (Villa Juárez)';
       if (serviceType === 'foraneo') {
         servicioTxt = destName
-          ? `Traslado Foráneo: Villa Juárez → ${destName} (${km} km)`
+          ? `Traslado Foráneo: Villa Juárez ↔ ${destName} (${km} km)`
           : `Traslado Foráneo (${km} km)`;
       }
 
@@ -952,14 +1394,54 @@
       const btnText = document.getElementById('copyBtnText');
       const original = btnText.textContent;
       btnText.textContent = '¡Cotización Copiada!';
-      setTimeout(() => {
-        btnText.textContent = original;
-      }, 2000);
+      setTimeout(() => { btnText.textContent = original; }, 2000);
     }
 
+    // ==========================================
+    // ESTADO OFFLINE / ONLINE Y REGISTRO PWA
+    // ==========================================
+    function updateNetworkBadge() {
+      const pill = document.getElementById('connectionPill');
+      if (navigator.onLine) {
+        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> En línea';
+        pill.className = 'inline-flex items-center gap-1 text-[10px] font-bold text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/25';
+        pullDataFromFirebase();
+      } else {
+        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Sin internet (Offline)';
+        pill.className = 'inline-flex items-center gap-1 text-[10px] font-bold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/25';
+      }
+    }
+
+    window.addEventListener('online', updateNetworkBadge);
+    window.addEventListener('offline', updateNetworkBadge);
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').classList.remove('hidden');
+    });
+
+    async function triggerInstallPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        document.getElementById('installBanner').classList.add('hidden');
+      }
+      deferredPrompt = null;
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Inicialización
+    applyRoleUI();
     updateClockAndAutoShift();
     setInterval(updateClockAndAutoShift, 1000);
-    renderPresetChips('');
+    updateNetworkBadge();
   </script>
 </body>
 </html>
