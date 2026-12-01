@@ -129,7 +129,7 @@
         <span class="w-2.5 h-2.5 rounded-full bg-[#e31b23] animate-pulse"></span>
         <div>
           <div class="text-xs font-extrabold text-white">Panel Administrador</div>
-          <div id="cloudLastSync" class="text-[10px] text-slate-300">Listo para sincronizar cambios</div>
+          <div id="cloudLastSync" class="text-[10px] text-slate-300">Sesión fija • Listo para sincronizar</div>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
@@ -194,7 +194,7 @@
           </div>
 
           <div class="relative">
-            <input id="destSearch" type="text" placeholder="Escribe o elige un destino..."
+            <input id="destSearch" type="text" placeholder="Escribe colonia o destino..."
               oninput="handleSearchInput(this.value)"
               class="w-full bg-[#040a18] border border-slate-700 focus:border-[#00aeef] rounded-xl pl-9 pr-9 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition-colors" />
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#00aeef] absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -432,7 +432,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base font-extrabold text-white">Tipo de Acceso</h2>
-          <p class="text-[11px] text-slate-400">Elige tu perfil en Uber Macías</p>
+          <p class="text-[11px] text-slate-400">Tu sesión se queda guardada automáticamente</p>
         </div>
         <button type="button" onclick="closeRoleModal()" class="p-1.5 rounded-xl bg-white/5 text-slate-300 hover:text-white">✕</button>
       </div>
@@ -450,13 +450,14 @@
         <div class="p-3 rounded-2xl bg-[#040a18] border border-white/10 space-y-2">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-xs font-extrabold text-white">🚖 Compañero / Invitado</div>
-              <div class="text-[11px] text-slate-400">Calculadora con km, $14/km y desglose</div>
+              <div class="text-xs font-extrabold text-white">🚖 Compañero / Admin</div>
+              <div class="text-[11px] text-slate-400">Calculadora completa (se queda iniciada)</div>
             </div>
             <span class="text-[10px] font-bold text-amber-400">PIN</span>
           </div>
           <div class="flex gap-2">
             <input id="pinInput" type="password" inputmode="numeric" placeholder="Ingresa PIN (Compañero o Admin)"
+              onkeydown="if(event.key==='Enter') verifyPinAccess()"
               class="w-full bg-[#07132c] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-[#00aeef]" />
             <button type="button" onclick="verifyPinAccess()"
               class="shrink-0 px-4 py-2 rounded-xl bg-[#00aeef] hover:bg-sky-400 text-slate-950 font-extrabold text-xs">
@@ -534,7 +535,7 @@
       <div class="p-4 border-b border-white/10 flex items-center justify-between">
         <div>
           <h2 class="text-base font-bold text-white">Gestionar Destinos (Admin)</h2>
-          <p class="text-[11px] text-slate-400">Los cambios se sincronizan con tus compañeros</p>
+          <p id="manageCountSubtitle" class="text-[11px] text-slate-400">Catálogo completo sincronizado con la nube</p>
         </div>
         <button type="button" onclick="closeManageModal()" class="p-1.5 rounded-xl bg-white/5 text-slate-300 hover:text-white">✕</button>
       </div>
@@ -553,13 +554,16 @@
           class="w-full py-2 rounded-xl bg-[#00aeef] hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition-colors">
           + Guardar Ruta y Subir a la Nube
         </button>
+        <input id="modalFilterInput" type="text" placeholder="Buscar en la lista para editar/eliminar..."
+          oninput="renderManageList(this.value)"
+          class="w-full bg-[#07132c] border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none focus:border-[#00aeef]" />
       </div>
 
       <div id="manageList" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
 
       <div class="p-3 border-t border-white/10 flex justify-between items-center bg-[#040a18]">
         <button type="button" onclick="resetDefaultDestinations()" class="text-[11px] text-slate-400 hover:text-[#ff6b72] underline">
-          Restaurar 56 originales
+          Restaurar catálogo completo
         </button>
         <button type="button" onclick="closeManageModal()" class="px-4 py-1.5 rounded-xl bg-white/10 text-xs font-bold text-white">
           Listo
@@ -573,9 +577,11 @@
     // CONFIGURACIÓN INICIAL CON TU URL DE FIREBASE
     // ==========================================
     const DEFAULT_FIREBASE_URL = 'https://uber-macias-tarifas-default-rtdb.firebaseio.com';
-    const STORAGE_DESTINATIONS = 'uber_macias_destinos_v3';
-    const STORAGE_CONFIG = 'uber_macias_config_v3';
+    const STORAGE_DESTINATIONS = 'uber_macias_destinos_v4';
+    const STORAGE_CONFIG = 'uber_macias_config_v4';
     const STORAGE_ROLE = 'uber_macias_role_v3';
+    const IDB_NAME = 'UberMaciasPersistentDB';
+    const IDB_STORE = 'session_store';
 
     const DEFAULT_CONFIG = {
       firebaseUrl: DEFAULT_FIREBASE_URL,
@@ -589,67 +595,532 @@
     };
 
     const DEFAULT_DESTINATIONS = [
-      { name: 'Aeropuerto', km: 24, basePrice: 350 },
-      { name: 'Aguaruto', km: 18, basePrice: 300 },
-      { name: 'Altata Malecón', km: 54, basePrice: 750 },
-      { name: 'Altata Playa', km: 61, basePrice: 850 },
-      { name: 'Alturas del Sur', km: 30, basePrice: 400 },
-      { name: 'Bacurimí', km: 27, basePrice: 400 },
-      { name: 'Balbuena', km: 12, basePrice: 150 },
-      { name: 'Barrancos', km: 22, basePrice: 300 },
-      { name: 'Campo Chaparral', km: 12, basePrice: 200 },
-      { name: 'Campo Clouthier', km: 10, basePrice: 150 },
-      { name: 'Campo El Huarache', km: 6.6, basePrice: 100 },
-      { name: 'Campo La Flor', km: 6, basePrice: 100 },
-      { name: 'Campo Nogalitos', km: 10, basePrice: 200 },
-      { name: 'Campo Paralelo 38', km: 12, basePrice: 150 },
-      { name: 'Campo Pénjamo', km: 12, basePrice: 150 },
-      { name: 'Campo Pía', km: 13, basePrice: 200 },
-      { name: 'Campo Porvenir', km: 6.5, basePrice: 150 },
-      { name: 'Campo Santa Teresa', km: 6, basePrice: 100 },
-      { name: 'Campo Victoria', km: 8.7, basePrice: 100 },
-      { name: 'Central Culiacán', km: 26, basePrice: 350 },
-      { name: 'Centro Culiacán', km: 30, basePrice: 400 },
-      { name: 'Cerrucho', km: 6.8, basePrice: 100 },
-      { name: 'Culiacancito', km: 33, basePrice: 450 },
-      { name: 'El Castillo', km: 33, basePrice: 450 },
-      { name: 'El Diez', km: 17, basePrice: 250 },
-      { name: 'El Molino', km: 28, basePrice: 400 },
-      { name: 'El Quemadito', km: 15, basePrice: 200 },
-      { name: 'Eldorado', km: 52, basePrice: 750 },
-      { name: 'Explanada', km: 22, basePrice: 300 },
-      { name: 'Ferrominio', km: 7, basePrice: 100 },
-      { name: 'Forum', km: 30, basePrice: 400 },
-      { name: 'Hospital Civil', km: 31, basePrice: 450 },
-      { name: 'Hospital Costa Rica', km: 24, basePrice: 400 },
-      { name: 'Hospital de la Mujer', km: 25, basePrice: 350 },
-      { name: 'Hospital General', km: 33, basePrice: 500 },
-      { name: 'Hospital Pediátrico', km: 28, basePrice: 400 },
-      { name: 'Humaya', km: 31, basePrice: 450 },
-      { name: 'IMSS Tomateros', km: 32, basePrice: 400 },
-      { name: 'Jardín Botánico', km: 33, basePrice: 450 },
-      { name: 'La 20', km: 10, basePrice: 150 },
-      { name: 'La 50', km: 14, basePrice: 200 },
-      { name: 'La Palma', km: 36, basePrice: 500 },
-      { name: 'La Platanera', km: 25, basePrice: 350 },
-      { name: 'Las Bebelamas de Sataya', km: 22, basePrice: 300 },
-      { name: 'Las Puentes', km: 15, basePrice: 200 },
-      { name: 'Las Quintas', km: 32, basePrice: 450 },
-      { name: 'Ley del Valle', km: 23, basePrice: 300 },
-      { name: 'Los Huizaches', km: 28, basePrice: 400 },
-      { name: 'Navolato', km: 26, basePrice: 350 },
-      { name: 'Plaza Sendero', km: 30, basePrice: 400 },
-      { name: 'San Isidro', km: 28, basePrice: 400 },
-      { name: 'San Pedro', km: 15, basePrice: 200 },
-      { name: 'Sataya', km: 19, basePrice: 250 },
-      { name: 'UAdeO', km: 28, basePrice: 400 },
-      { name: 'Valle Alto', km: 28, basePrice: 400 },
-      { name: 'Villamoros', km: 15, basePrice: 200 }
+      { name: "10 de Abril", km: 38, basePrice: 550 },
+      { name: "10 de Mayo", km: 33, basePrice: 450 },
+      { name: "16 de Septiembre", km: 35, basePrice: 500 },
+      { name: "21 de Marzo", km: 34, basePrice: 500 },
+      { name: "22 de Diciembre", km: 36, basePrice: 500 },
+      { name: "4 de Marzo", km: 39, basePrice: 550 },
+      { name: "5 de Febrero", km: 37, basePrice: 500 },
+      { name: "5 de Mayo", km: 35, basePrice: 500 },
+      { name: "6 de Enero", km: 40, basePrice: 550 },
+      { name: "7 Gotas", km: 38, basePrice: 550 },
+      { name: "Acapulco", km: 35, basePrice: 500 },
+      { name: "Acueducto", km: 40, basePrice: 550 },
+      { name: "Adolfo López Mateos", km: 33, basePrice: 450 },
+      { name: "Aeropuerto", km: 28, basePrice: 400 },
+      { name: "Aguaruto", km: 29, basePrice: 400 },
+      { name: "Alameda", km: 38, basePrice: 550 },
+      { name: "Alamos", km: 37, basePrice: 500 },
+      { name: "Alborada", km: 39, basePrice: 550 },
+      { name: "Alfonso G. Calderón", km: 36, basePrice: 500 },
+      { name: "Almada", km: 35, basePrice: 500 },
+      { name: "Altamira", km: 37, basePrice: 500 },
+      { name: "Altata Malecón", km: 54, basePrice: 750 },
+      { name: "Altata Playa", km: 61, basePrice: 850 },
+      { name: "Alturas del Sur", km: 34, basePrice: 500 },
+      { name: "Amado Nervo", km: 36, basePrice: 500 },
+      { name: "Amapas", km: 37, basePrice: 500 },
+      { name: "Amistad", km: 37, basePrice: 500 },
+      { name: "Ampliación 5 de Febrero", km: 37, basePrice: 500 },
+      { name: "Ampliación Antonio Toledo Corro", km: 36, basePrice: 500 },
+      { name: "Ampliación Bicentenario", km: 39, basePrice: 550 },
+      { name: "Ampliación El Barrio", km: 38, basePrice: 550 },
+      { name: "Ampliación Loma de Rodriguera", km: 43, basePrice: 600 },
+      { name: "Ampliación Lázaro Cárdenas", km: 36, basePrice: 500 },
+      { name: "Ampliación San Benito", km: 35, basePrice: 500 },
+      { name: "Andalucía", km: 40, basePrice: 550 },
+      { name: "Andares", km: 40, basePrice: 550 },
+      { name: "Angel Flores", km: 35, basePrice: 500 },
+      { name: "Antonio Nakayama", km: 31, basePrice: 450 },
+      { name: "Antonio Rosales", km: 34, basePrice: 500 },
+      { name: "Antorchista", km: 36, basePrice: 500 },
+      { name: "Arboledas", km: 38, basePrice: 550 },
+      { name: "Arcos del Prado", km: 40, basePrice: 550 },
+      { name: "Avenida", km: 35, basePrice: 500 },
+      { name: "Azaleas", km: 38, basePrice: 550 },
+      { name: "Bachigualato", km: 27, basePrice: 400 },
+      { name: "Bacurimí", km: 35, basePrice: 500 },
+      { name: "Balbuena", km: 12, basePrice: 150 },
+      { name: "Balcones de San Miguel", km: 36, basePrice: 500 },
+      { name: "Balcones del Nuevo Culiacán", km: 34, basePrice: 500 },
+      { name: "Barrancos", km: 22, basePrice: 300 },
+      { name: "Barrancos (Fovissste)", km: 30, basePrice: 400 },
+      { name: "Barrancos (Infonavit)", km: 30, basePrice: 400 },
+      { name: "Barrancos II", km: 30, basePrice: 400 },
+      { name: "Barrancos III", km: 31, basePrice: 450 },
+      { name: "Barrancos IV", km: 31, basePrice: 450 },
+      { name: "Bellavista", km: 32, basePrice: 450 },
+      { name: "Benito Juárez", km: 35, basePrice: 500 },
+      { name: "Bicentenario", km: 39, basePrice: 550 },
+      { name: "Bosques del Humaya", km: 39, basePrice: 550 },
+      { name: "Bosques del Rey", km: 41, basePrice: 550 },
+      { name: "Brisas del Humaya", km: 39, basePrice: 550 },
+      { name: "Buena Vista", km: 38, basePrice: 550 },
+      { name: "Buenos Aires", km: 34, basePrice: 500 },
+      { name: "Bugambilias", km: 30, basePrice: 400 },
+      { name: "Calzada", km: 36, basePrice: 500 },
+      { name: "Camino Real", km: 39, basePrice: 550 },
+      { name: "Campo Bello", km: 39, basePrice: 550 },
+      { name: "Campo Chaparral", km: 12, basePrice: 200 },
+      { name: "Campo Clouthier", km: 10, basePrice: 150 },
+      { name: "Campo El Diez", km: 25, basePrice: 350 },
+      { name: "Campo El Huarache", km: 6.6, basePrice: 100 },
+      { name: "Campo La Flor", km: 6, basePrice: 100 },
+      { name: "Campo Nogalitos", km: 10, basePrice: 200 },
+      { name: "Campo Paralelo 38", km: 12, basePrice: 150 },
+      { name: "Campo Porvenir", km: 6.5, basePrice: 150 },
+      { name: "Campo Pénjamo", km: 12, basePrice: 150 },
+      { name: "Campo Pía", km: 13, basePrice: 200 },
+      { name: "Campo Santa Teresa", km: 6, basePrice: 100 },
+      { name: "Campo Victoria", km: 8.7, basePrice: 100 },
+      { name: "Canaco", km: 38, basePrice: 550 },
+      { name: "Capistrano", km: 31, basePrice: 450 },
+      { name: "Carrizalejo", km: 41, basePrice: 550 },
+      { name: "Cañadas (Infonavit)", km: 34, basePrice: 500 },
+      { name: "Cedros", km: 41, basePrice: 550 },
+      { name: "Central Culiacán", km: 26, basePrice: 350 },
+      { name: "Centro", km: 35, basePrice: 500 },
+      { name: "Centro Culiacán", km: 30, basePrice: 400 },
+      { name: "Centro Sinaloa", km: 35, basePrice: 500 },
+      { name: "Cerrada Alicante", km: 40, basePrice: 550 },
+      { name: "Cerrada Real del Parque", km: 41, basePrice: 550 },
+      { name: "Cerro Agudo", km: 37, basePrice: 500 },
+      { name: "Cerrucho", km: 6.8, basePrice: 100 },
+      { name: "Chapultepec", km: 36, basePrice: 500 },
+      { name: "Chulavista", km: 31, basePrice: 450 },
+      { name: "Cima del Humaya", km: 40, basePrice: 550 },
+      { name: "CNOP", km: 33, basePrice: 450 },
+      { name: "Colinas de la Rivera", km: 39, basePrice: 550 },
+      { name: "Colinas de San Miguel", km: 36, basePrice: 500 },
+      { name: "Colinas del Bosque", km: 38, basePrice: 550 },
+      { name: "Colinas del Humaya", km: 39, basePrice: 550 },
+      { name: "Colinas del Parque", km: 39, basePrice: 550 },
+      { name: "Colinas del Rey", km: 41, basePrice: 550 },
+      { name: "Comercio", km: 35, basePrice: 500 },
+      { name: "Conquista", km: 40, basePrice: 550 },
+      { name: "Constitución", km: 36, basePrice: 500 },
+      { name: "Cordillera", km: 40, basePrice: 550 },
+      { name: "Costa Brava", km: 32, basePrice: 450 },
+      { name: "Costa del Sol", km: 32, basePrice: 450 },
+      { name: "Country Club", km: 34, basePrice: 500 },
+      { name: "Country Courts", km: 34, basePrice: 500 },
+      { name: "Country del Río", km: 35, basePrice: 500 },
+      { name: "Cuauhtémoc", km: 36, basePrice: 500 },
+      { name: "Culiacancito", km: 33, basePrice: 450 },
+      { name: "Cumbres del Sur", km: 34, basePrice: 500 },
+      { name: "Del Bosque", km: 38, basePrice: 550 },
+      { name: "Del Valle", km: 33, basePrice: 450 },
+      { name: "Democracia", km: 37, basePrice: 500 },
+      { name: "Desarrollo Urbano Tres Ríos", km: 35, basePrice: 500 },
+      { name: "Diez de Abril", km: 38, basePrice: 550 },
+      { name: "Diez de Mayo", km: 33, basePrice: 450 },
+      { name: "Domingo Rubí", km: 35, basePrice: 500 },
+      { name: "Donato Guerra", km: 36, basePrice: 500 },
+      { name: "Dorada (Zona Dorada)", km: 41, basePrice: 550 },
+      { name: "Dos Ríos", km: 35, basePrice: 500 },
+      { name: "Díaz Ordaz", km: 33, basePrice: 450 },
+      { name: "Ecología", km: 38, basePrice: 550 },
+      { name: "Educación", km: 36, basePrice: 500 },
+      { name: "Ejidal", km: 37, basePrice: 500 },
+      { name: "El Barrio", km: 38, basePrice: 550 },
+      { name: "El Castillo", km: 33, basePrice: 450 },
+      { name: "El Diez", km: 25, basePrice: 350 },
+      { name: "El Mirador", km: 37, basePrice: 500 },
+      { name: "El Molino", km: 28, basePrice: 400 },
+      { name: "El Palmito", km: 32, basePrice: 450 },
+      { name: "El Paraíso", km: 37, basePrice: 500 },
+      { name: "El Pípila", km: 36, basePrice: 500 },
+      { name: "El Quemadito", km: 15, basePrice: 200 },
+      { name: "El Ranchito", km: 34, basePrice: 500 },
+      { name: "El Salado", km: 48, basePrice: 650 },
+      { name: "El Vallado", km: 32, basePrice: 450 },
+      { name: "El Vallado Nuevo", km: 32, basePrice: 450 },
+      { name: "Eldorado", km: 52, basePrice: 750 },
+      { name: "Emiliano Zapata", km: 37, basePrice: 500 },
+      { name: "Espacios Barcelona", km: 41, basePrice: 550 },
+      { name: "Esperanza", km: 37, basePrice: 500 },
+      { name: "Esthela Ortiz de Toledo", km: 32, basePrice: 450 },
+      { name: "Estrella", km: 37, basePrice: 500 },
+      { name: "Explanada", km: 22, basePrice: 300 },
+      { name: "Felipe Ángeles", km: 31, basePrice: 450 },
+      { name: "Feria Ganadera", km: 29, basePrice: 400 },
+      { name: "Ferrocarrilera", km: 34, basePrice: 500 },
+      { name: "Ferrominio", km: 7, basePrice: 100 },
+      { name: "Flores Magón", km: 36, basePrice: 500 },
+      { name: "Forum", km: 30, basePrice: 400 },
+      { name: "Fovissste Chapultepec", km: 36, basePrice: 500 },
+      { name: "Fovissste Diamante", km: 39, basePrice: 550 },
+      { name: "Fovissste Humaya", km: 38, basePrice: 550 },
+      { name: "Francisco Alarcón", km: 33, basePrice: 450 },
+      { name: "Francisco I. Madero", km: 36, basePrice: 500 },
+      { name: "Francisco Villa", km: 35, basePrice: 500 },
+      { name: "Fuentes del Valle", km: 37, basePrice: 500 },
+      { name: "Fátima", km: 35, basePrice: 500 },
+      { name: "Gabriel Leyva", km: 35, basePrice: 500 },
+      { name: "Galaxia", km: 37, basePrice: 500 },
+      { name: "Girasoles", km: 39, basePrice: 550 },
+      { name: "Guadalupe", km: 35, basePrice: 500 },
+      { name: "Guadalupe Victoria", km: 37, basePrice: 500 },
+      { name: "Gustavo Díaz Ordaz", km: 33, basePrice: 450 },
+      { name: "Hacienda de la Mora", km: 40, basePrice: 550 },
+      { name: "Hacienda del Río", km: 36, basePrice: 500 },
+      { name: "Hacienda del Valle", km: 37, basePrice: 500 },
+      { name: "Hacienda Molino de Flores", km: 40, basePrice: 550 },
+      { name: "Hacienda Santa Clara", km: 41, basePrice: 550 },
+      { name: "Hidalgo", km: 37, basePrice: 500 },
+      { name: "Horizonte", km: 39, basePrice: 550 },
+      { name: "Hospital Civil", km: 31, basePrice: 450 },
+      { name: "Hospital Costa Rica", km: 24, basePrice: 400 },
+      { name: "Hospital de la Mujer", km: 25, basePrice: 350 },
+      { name: "Hospital General", km: 33, basePrice: 500 },
+      { name: "Hospital Pediátrico", km: 28, basePrice: 400 },
+      { name: "Huizaches", km: 33, basePrice: 450 },
+      { name: "Humaya", km: 38, basePrice: 550 },
+      { name: "Héroes de Nacozari", km: 35, basePrice: 500 },
+      { name: "Ignacio Allende", km: 36, basePrice: 500 },
+      { name: "IMSS Tomateros", km: 32, basePrice: 400 },
+      { name: "Independencia", km: 33, basePrice: 450 },
+      { name: "Industrial Bravo", km: 34, basePrice: 500 },
+      { name: "Industrial El Palmito", km: 32, basePrice: 450 },
+      { name: "Infonavit Barrancos", km: 30, basePrice: 400 },
+      { name: "Infonavit Cañadas", km: 34, basePrice: 500 },
+      { name: "Infonavit Humaya", km: 38, basePrice: 550 },
+      { name: "Infonavit Las Flores", km: 32, basePrice: 450 },
+      { name: "Infonavit Playas", km: 33, basePrice: 450 },
+      { name: "Infonavit Solidaridad", km: 33, basePrice: 450 },
+      { name: "Insurgentes", km: 35, basePrice: 500 },
+      { name: "Interlomas", km: 40, basePrice: 550 },
+      { name: "Isla Musalá", km: 37, basePrice: 500 },
+      { name: "Issstesin", km: 40, basePrice: 550 },
+      { name: "Jardines de la Sierra", km: 41, basePrice: 550 },
+      { name: "Jardines de Santa Fe", km: 40, basePrice: 550 },
+      { name: "Jardines del Pedregal", km: 39, basePrice: 550 },
+      { name: "Jardines del Rey", km: 41, basePrice: 550 },
+      { name: "Jardines del Valle", km: 37, basePrice: 500 },
+      { name: "Jardín Botánico", km: 33, basePrice: 450 },
+      { name: "Jesús Valdez", km: 35, basePrice: 500 },
+      { name: "Jorge Almada", km: 35, basePrice: 500 },
+      { name: "José López Portillo", km: 33, basePrice: 450 },
+      { name: "José María Morelos", km: 35, basePrice: 500 },
+      { name: "Juntas de Humaya", km: 37, basePrice: 500 },
+      { name: "La 20", km: 10, basePrice: 150 },
+      { name: "La 50", km: 14, basePrice: 200 },
+      { name: "La Campiña", km: 37, basePrice: 500 },
+      { name: "La Cascada", km: 39, basePrice: 550 },
+      { name: "La Conquista", km: 40, basePrice: 550 },
+      { name: "La Costera", km: 31, basePrice: 450 },
+      { name: "La Cuesta", km: 38, basePrice: 550 },
+      { name: "La Joya", km: 40, basePrice: 550 },
+      { name: "La Lima", km: 38, basePrice: 550 },
+      { name: "La Lomita", km: 35, basePrice: 500 },
+      { name: "La Noria", km: 41, basePrice: 550 },
+      { name: "La Palma", km: 36, basePrice: 500 },
+      { name: "La Platanera", km: 25, basePrice: 350 },
+      { name: "La Primavera", km: 33, basePrice: 450 },
+      { name: "La Puerta", km: 41, basePrice: 550 },
+      { name: "La Rioja", km: 40, basePrice: 550 },
+      { name: "Las Amapas", km: 37, basePrice: 500 },
+      { name: "Las Américas", km: 37, basePrice: 500 },
+      { name: "Las Bebelamas de Sataya", km: 22, basePrice: 300 },
+      { name: "Las Brisas", km: 39, basePrice: 550 },
+      { name: "Las Cerezas", km: 41, basePrice: 550 },
+      { name: "Las Coloradas", km: 36, basePrice: 500 },
+      { name: "Las Cucas", km: 41, basePrice: 550 },
+      { name: "Las Estancias", km: 40, basePrice: 550 },
+      { name: "Las Flores", km: 32, basePrice: 450 },
+      { name: "Las Fuentes", km: 37, basePrice: 500 },
+      { name: "Las Glorias", km: 39, basePrice: 550 },
+      { name: "Las Huertas", km: 37, basePrice: 500 },
+      { name: "Las Ilusiones", km: 39, basePrice: 550 },
+      { name: "Las Mañanitas", km: 29, basePrice: 400 },
+      { name: "Las Moras", km: 37, basePrice: 500 },
+      { name: "Las Palmas", km: 36, basePrice: 500 },
+      { name: "Las Puentes", km: 15, basePrice: 200 },
+      { name: "Las Quintas", km: 37, basePrice: 500 },
+      { name: "Las Torres", km: 30, basePrice: 400 },
+      { name: "Las Vegas", km: 35, basePrice: 500 },
+      { name: "Ley del Valle", km: 23, basePrice: 300 },
+      { name: "Libertad", km: 32, basePrice: 450 },
+      { name: "Loma Bonita", km: 36, basePrice: 500 },
+      { name: "Loma de Rodriguera", km: 42, basePrice: 600 },
+      { name: "Loma Linda", km: 34, basePrice: 500 },
+      { name: "Lomas de Guadalupe", km: 35, basePrice: 500 },
+      { name: "Lomas de San Isidro", km: 34, basePrice: 500 },
+      { name: "Lomas del Boulevard", km: 34, basePrice: 500 },
+      { name: "Lomas del Pedregal", km: 39, basePrice: 550 },
+      { name: "Lomas del Sol", km: 40, basePrice: 550 },
+      { name: "Lomas del Valle", km: 37, basePrice: 500 },
+      { name: "Los Alamos", km: 37, basePrice: 500 },
+      { name: "Los Girasoles", km: 39, basePrice: 550 },
+      { name: "Los Helechos", km: 40, basePrice: 550 },
+      { name: "Los Huizaches", km: 33, basePrice: 450 },
+      { name: "Los Laureles", km: 38, basePrice: 550 },
+      { name: "Los Mezcales", km: 42, basePrice: 600 },
+      { name: "Los Pinos", km: 35, basePrice: 500 },
+      { name: "Los Portales", km: 40, basePrice: 550 },
+      { name: "Los Sauces", km: 37, basePrice: 500 },
+      { name: "Los Ángeles", km: 41, basePrice: 550 },
+      { name: "Lucio Blanco", km: 36, basePrice: 500 },
+      { name: "Luis Donaldo Colosio", km: 34, basePrice: 500 },
+      { name: "Lázaro Cárdenas", km: 35, basePrice: 500 },
+      { name: "Magisterio Nacional", km: 36, basePrice: 500 },
+      { name: "Malecón Viejo", km: 35, basePrice: 500 },
+      { name: "Margarita", km: 33, basePrice: 450 },
+      { name: "Mariposa", km: 39, basePrice: 550 },
+      { name: "Mazatlán", km: 35, basePrice: 500 },
+      { name: "Melchor Ocampo", km: 35, basePrice: 500 },
+      { name: "Mercado de Abastos", km: 33, basePrice: 450 },
+      { name: "Mesa Colorada", km: 41, basePrice: 550 },
+      { name: "Miguel Alemán", km: 35, basePrice: 500 },
+      { name: "Miguel de la Madrid", km: 34, basePrice: 500 },
+      { name: "Miguel Hidalgo", km: 37, basePrice: 500 },
+      { name: "Miravalle", km: 39, basePrice: 550 },
+      { name: "Misión del Palmito", km: 32, basePrice: 450 },
+      { name: "Montebello", km: 36, basePrice: 500 },
+      { name: "Montesierra", km: 38, basePrice: 550 },
+      { name: "Morelos", km: 35, basePrice: 500 },
+      { name: "Mártires de Sinaloa", km: 36, basePrice: 500 },
+      { name: "Nakayama", km: 31, basePrice: 450 },
+      { name: "Naranjos", km: 38, basePrice: 550 },
+      { name: "Natura", km: 41, basePrice: 550 },
+      { name: "Navolato", km: 26, basePrice: 350 },
+      { name: "Nueva Galicia", km: 34, basePrice: 500 },
+      { name: "Nueva Viscaya", km: 40, basePrice: 550 },
+      { name: "Nuevo Bachigualato", km: 28, basePrice: 400 },
+      { name: "Nuevo Culiacán", km: 34, basePrice: 500 },
+      { name: "Obrero Campesino", km: 36, basePrice: 500 },
+      { name: "Olimpo", km: 39, basePrice: 550 },
+      { name: "Olivos", km: 38, basePrice: 550 },
+      { name: "Orquídeas", km: 39, basePrice: 550 },
+      { name: "Palacio de Gobierno", km: 35, basePrice: 500 },
+      { name: "Palmas", km: 36, basePrice: 500 },
+      { name: "Palmito", km: 32, basePrice: 450 },
+      { name: "Paraíso", km: 37, basePrice: 500 },
+      { name: "Parque Alameda", km: 38, basePrice: 550 },
+      { name: "Paseo del Rey", km: 41, basePrice: 550 },
+      { name: "Paseos del Humaya", km: 39, basePrice: 550 },
+      { name: "Pedregal", km: 39, basePrice: 550 },
+      { name: "Pemex", km: 32, basePrice: 450 },
+      { name: "Perisur", km: 32, basePrice: 450 },
+      { name: "Pinos", km: 35, basePrice: 500 },
+      { name: "Plaza Sendero", km: 30, basePrice: 400 },
+      { name: "Plutarco Elías Calles", km: 32, basePrice: 450 },
+      { name: "Popular", km: 34, basePrice: 500 },
+      { name: "Portalegre", km: 40, basePrice: 550 },
+      { name: "Portales del Río", km: 36, basePrice: 500 },
+      { name: "Pradera Dorada", km: 41, basePrice: 550 },
+      { name: "Prados del Sol", km: 39, basePrice: 550 },
+      { name: "Prados del Sur", km: 33, basePrice: 450 },
+      { name: "Primer Cuadro", km: 35, basePrice: 500 },
+      { name: "Privada del Real", km: 40, basePrice: 550 },
+      { name: "Progreso", km: 33, basePrice: 450 },
+      { name: "Providencia", km: 39, basePrice: 550 },
+      { name: "Pueblo Bonito", km: 34, basePrice: 500 },
+      { name: "Puerta de Hierro", km: 40, basePrice: 550 },
+      { name: "Quintas (Las Quintas)", km: 37, basePrice: 500 },
+      { name: "Rafael Buelna", km: 36, basePrice: 500 },
+      { name: "Real de Minas", km: 39, basePrice: 550 },
+      { name: "Real del Country", km: 34, basePrice: 500 },
+      { name: "Real del Parque", km: 41, basePrice: 550 },
+      { name: "Real del Valle", km: 37, basePrice: 500 },
+      { name: "Recursos Hidráulicos", km: 34, basePrice: 500 },
+      { name: "Reforma", km: 35, basePrice: 500 },
+      { name: "Renato Vega Alvarado", km: 35, basePrice: 500 },
+      { name: "Renato Vega Amador", km: 36, basePrice: 500 },
+      { name: "República Mexicana", km: 35, basePrice: 500 },
+      { name: "Residencial Alameda", km: 38, basePrice: 550 },
+      { name: "Residencial del Humaya", km: 39, basePrice: 550 },
+      { name: "Residencial Haciendas", km: 40, basePrice: 550 },
+      { name: "Residencial Montecarlo", km: 40, basePrice: 550 },
+      { name: "Residencial Santa Fe", km: 40, basePrice: 550 },
+      { name: "Revolución", km: 37, basePrice: 500 },
+      { name: "Rincón de Humaya", km: 39, basePrice: 550 },
+      { name: "Rincón del Parque", km: 41, basePrice: 550 },
+      { name: "Rincón del Valle", km: 37, basePrice: 500 },
+      { name: "Riveras de Tamazula", km: 37, basePrice: 500 },
+      { name: "Riveras del Humaya", km: 38, basePrice: 550 },
+      { name: "Robles", km: 38, basePrice: 550 },
+      { name: "Rodriguera (Loma de Rodriguera)", km: 42, basePrice: 600 },
+      { name: "Rosales", km: 34, basePrice: 500 },
+      { name: "Rosario Uzárraga", km: 36, basePrice: 500 },
+      { name: "Rubén Jaramillo", km: 36, basePrice: 500 },
+      { name: "Ruiz Cortines", km: 33, basePrice: 450 },
+      { name: "Río Culiacán", km: 35, basePrice: 500 },
+      { name: "Sabinos", km: 38, basePrice: 550 },
+      { name: "Sahuaro", km: 39, basePrice: 550 },
+      { name: "Salvador Alvarado", km: 33, basePrice: 450 },
+      { name: "San Agustín", km: 40, basePrice: 550 },
+      { name: "San Antonio", km: 35, basePrice: 500 },
+      { name: "San Benito", km: 35, basePrice: 500 },
+      { name: "San Carlos", km: 34, basePrice: 500 },
+      { name: "San Fermín", km: 40, basePrice: 550 },
+      { name: "San Francisco", km: 39, basePrice: 550 },
+      { name: "San Isidro", km: 34, basePrice: 500 },
+      { name: "San Javier", km: 40, basePrice: 550 },
+      { name: "San José", km: 35, basePrice: 500 },
+      { name: "San Juan", km: 38, basePrice: 550 },
+      { name: "San Luis", km: 39, basePrice: 550 },
+      { name: "San Marcos", km: 40, basePrice: 550 },
+      { name: "San Martín", km: 36, basePrice: 500 },
+      { name: "San Miguel", km: 36, basePrice: 500 },
+      { name: "San Nicolás", km: 40, basePrice: 550 },
+      { name: "San Pedro (Culiacán)", km: 39, basePrice: 550 },
+      { name: "San Pedro (Navolato)", km: 15, basePrice: 200 },
+      { name: "San Rafael", km: 32, basePrice: 450 },
+      { name: "San Sebastián", km: 40, basePrice: 550 },
+      { name: "San Ángel", km: 40, basePrice: 550 },
+      { name: "Santa Bárbara", km: 40, basePrice: 550 },
+      { name: "Santa Cecilia", km: 39, basePrice: 550 },
+      { name: "Santa Elena", km: 39, basePrice: 550 },
+      { name: "Santa Fe", km: 40, basePrice: 550 },
+      { name: "Santa Lucía", km: 40, basePrice: 550 },
+      { name: "Santa María", km: 38, basePrice: 550 },
+      { name: "Santa Mónica", km: 40, basePrice: 550 },
+      { name: "Santa Rocío", km: 30, basePrice: 400 },
+      { name: "Santa Rosa", km: 36, basePrice: 500 },
+      { name: "Santa Teresa", km: 39, basePrice: 550 },
+      { name: "Santo Domingo", km: 40, basePrice: 550 },
+      { name: "Santuario", km: 35, basePrice: 500 },
+      { name: "Sataya", km: 19, basePrice: 250 },
+      { name: "Sauces", km: 37, basePrice: 500 },
+      { name: "Sector Abastos", km: 33, basePrice: 450 },
+      { name: "Sendas del Río", km: 36, basePrice: 500 },
+      { name: "Senderos del Valle", km: 37, basePrice: 500 },
+      { name: "Sierra Bonita", km: 39, basePrice: 550 },
+      { name: "Sinaloa", km: 37, basePrice: 500 },
+      { name: "Solidaridad (Infonavit)", km: 33, basePrice: 450 },
+      { name: "Stanza Albaterra", km: 41, basePrice: 550 },
+      { name: "Stanza Cantabria", km: 41, basePrice: 550 },
+      { name: "Stanza Castillas", km: 41, basePrice: 550 },
+      { name: "Stanza Córcega", km: 41, basePrice: 550 },
+      { name: "Stanza Florenza", km: 41, basePrice: 550 },
+      { name: "Stanza Granada", km: 41, basePrice: 550 },
+      { name: "Stanza Magnolia", km: 41, basePrice: 550 },
+      { name: "Stanza Solare", km: 41, basePrice: 550 },
+      { name: "Stanza Torralba", km: 41, basePrice: 550 },
+      { name: "Stanza Toscana", km: 41, basePrice: 550 },
+      { name: "Tabachines", km: 38, basePrice: 550 },
+      { name: "Tamaulipas", km: 36, basePrice: 500 },
+      { name: "Terranova", km: 30, basePrice: 400 },
+      { name: "Tierra Blanca", km: 36, basePrice: 500 },
+      { name: "Toledo Corro", km: 36, basePrice: 500 },
+      { name: "Torres Aeropuerto", km: 29, basePrice: 400 },
+      { name: "Tres Ríos", km: 35, basePrice: 500 },
+      { name: "Tulipanes", km: 38, basePrice: 550 },
+      { name: "UAdeO", km: 28, basePrice: 400 },
+      { name: "Universidad 94", km: 38, basePrice: 550 },
+      { name: "Universitaria", km: 37, basePrice: 500 },
+      { name: "Unión Antorchista", km: 36, basePrice: 500 },
+      { name: "Urbivilla del Cedro", km: 41, basePrice: 550 },
+      { name: "Urbivilla del Prado", km: 40, basePrice: 550 },
+      { name: "Urbivilla del Real", km: 40, basePrice: 550 },
+      { name: "Urbivilla del Roble", km: 40, basePrice: 550 },
+      { name: "Urbivilla del Sol", km: 40, basePrice: 550 },
+      { name: "Vallado (El Vallado)", km: 32, basePrice: 450 },
+      { name: "Valle Alto", km: 38, basePrice: 550 },
+      { name: "Valle Bonito", km: 34, basePrice: 500 },
+      { name: "Valle de Amapa", km: 39, basePrice: 550 },
+      { name: "Valle de Encino", km: 39, basePrice: 550 },
+      { name: "Valle del Agua", km: 39, basePrice: 550 },
+      { name: "Valle del Sol", km: 31, basePrice: 450 },
+      { name: "Valle Dorado", km: 39, basePrice: 550 },
+      { name: "Valle Escondido", km: 39, basePrice: 550 },
+      { name: "Valle Verde", km: 34, basePrice: 500 },
+      { name: "Valles del Sol", km: 31, basePrice: 450 },
+      { name: "Vegas (Las Vegas)", km: 35, basePrice: 500 },
+      { name: "Venustiano Carranza", km: 36, basePrice: 500 },
+      { name: "Vicente Guerrero", km: 36, basePrice: 500 },
+      { name: "Victoria", km: 37, basePrice: 500 },
+      { name: "Villa Andalucía", km: 40, basePrice: 550 },
+      { name: "Villa Bonita", km: 32, basePrice: 450 },
+      { name: "Villa Colonial", km: 40, basePrice: 550 },
+      { name: "Villa del Cedro", km: 41, basePrice: 550 },
+      { name: "Villa del Prado", km: 40, basePrice: 550 },
+      { name: "Villa del Real", km: 40, basePrice: 550 },
+      { name: "Villa del Río", km: 37, basePrice: 500 },
+      { name: "Villa Fontana", km: 40, basePrice: 550 },
+      { name: "Villa Galaxia", km: 37, basePrice: 500 },
+      { name: "Villa Juárez (Sector Sur Culiacán)", km: 34, basePrice: 500 },
+      { name: "Villa las Flores", km: 32, basePrice: 450 },
+      { name: "Villa Satélite", km: 38, basePrice: 550 },
+      { name: "Villa Universidad", km: 37, basePrice: 500 },
+      { name: "Villa Verde", km: 34, basePrice: 500 },
+      { name: "Villamoros", km: 15, basePrice: 200 },
+      { name: "Villas del Manantial", km: 40, basePrice: 550 },
+      { name: "Villas del Río", km: 37, basePrice: 500 },
+      { name: "Villas del Sol", km: 39, basePrice: 550 },
+      { name: "Vinoramas", km: 39, basePrice: 550 },
+      { name: "Vista Hermosa", km: 37, basePrice: 500 },
+      { name: "Zapata (Emiliano Zapata)", km: 37, basePrice: 500 },
+      { name: "Zona Centro", km: 35, basePrice: 500 },
+      { name: "Zona Dorada", km: 41, basePrice: 550 },
+      { name: "Zona Industrial El Palmito", km: 32, basePrice: 450 }
     ];
+
+    // ==========================================
+    // ALMACENAMIENTO PROFUNDO (IndexedDB + localStorage)
+    // ==========================================
+    function openPersistentDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject('No IDB');
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function setPersistentItem(key, value) {
+      try {
+        localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
+      } catch (e) {}
+      try {
+        const db = await openPersistentDB();
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(value, key);
+      } catch (e) {}
+    }
+
+    async function getPersistentItem(key) {
+      try {
+        const lsVal = localStorage.getItem(key);
+        if (lsVal !== null) return lsVal;
+      } catch (e) {}
+      try {
+        const db = await openPersistentDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = () => {
+            if (req.result !== undefined) {
+              try {
+                localStorage.setItem(key, typeof req.result === 'string' ? req.result : JSON.stringify(req.result));
+              } catch (e) {}
+            }
+            resolve(req.result ?? null);
+          };
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function requestPersistentStorageQuota() {
+      if (navigator.storage && navigator.storage.persist) {
+        try { await navigator.storage.persist(); } catch (e) {}
+      }
+    }
 
     let appConfig = loadConfig();
     let destinations = loadDestinations();
-    let currentRole = localStorage.getItem(STORAGE_ROLE) || 'cliente'; // 'cliente' | 'invitado' | 'admin'
+    let currentRole = localStorage.getItem(STORAGE_ROLE) || 'cliente';
     let serviceType = 'local';
     let shiftMode = 'auto';
     let activeShift = 'dia';
@@ -680,9 +1151,7 @@
     }
 
     function saveLocalConfig() {
-      try {
-        localStorage.setItem(STORAGE_CONFIG, JSON.stringify(appConfig));
-      } catch (e) {}
+      setPersistentItem(STORAGE_CONFIG, JSON.stringify(appConfig));
     }
 
     function loadDestinations() {
@@ -699,11 +1168,37 @@
     function persistDestinations(syncToCloud = false) {
       try {
         destinations.sort((a, b) => a.name.localeCompare(b.name, 'es'));
-        localStorage.setItem(STORAGE_DESTINATIONS, JSON.stringify(destinations));
+        setPersistentItem(STORAGE_DESTINATIONS, JSON.stringify(destinations));
         if (syncToCloud && currentRole === 'admin') {
           pushDataToFirebase();
         }
       } catch (e) {}
+    }
+
+    async function hydratePersistentSession() {
+      await requestPersistentStorageQuota();
+      const savedRole = await getPersistentItem(STORAGE_ROLE);
+      if (savedRole && ['cliente', 'invitado', 'admin'].includes(savedRole)) {
+        currentRole = savedRole;
+      }
+      const savedConfigRaw = await getPersistentItem(STORAGE_CONFIG);
+      if (savedConfigRaw) {
+        try {
+          const parsedCfg = typeof savedConfigRaw === 'string' ? JSON.parse(savedConfigRaw) : savedConfigRaw;
+          appConfig = { ...DEFAULT_CONFIG, ...parsedCfg };
+        } catch (e) {}
+      }
+      const savedDestRaw = await getPersistentItem(STORAGE_DESTINATIONS);
+      if (savedDestRaw) {
+        try {
+          const parsedDest = typeof savedDestRaw === 'string' ? JSON.parse(savedDestRaw) : savedDestRaw;
+          if (Array.isArray(parsedDest) && parsedDest.length > 0) {
+            destinations = parsedDest;
+          }
+        } catch (e) {}
+      }
+      applyRoleUI();
+      calculate();
     }
 
     function getCleanFirebaseUrl() {
@@ -719,7 +1214,7 @@
         return;
       }
       try {
-        document.getElementById('cloudLastSync').textContent = 'Subiendo cambios a la nube...';
+        document.getElementById('cloudLastSync').textContent = 'Subiendo catálogo a la nube...';
         appConfig.updatedAt = Date.now();
         saveLocalConfig();
         const payload = {
@@ -732,7 +1227,7 @@
           body: JSON.stringify(payload)
         });
         if (res.ok) {
-          document.getElementById('cloudLastSync').textContent = '✓ Sincronizado en la nube';
+          document.getElementById('cloudLastSync').textContent = `✓ ${destinations.length} destinos sincronizados`;
         } else {
           document.getElementById('cloudLastSync').textContent = 'Error al subir a Firebase';
         }
@@ -754,9 +1249,9 @@
           appConfig = { ...appConfig, ...data.config };
           saveLocalConfig();
         }
-        if (Array.isArray(data.destinations) && data.destinations.length > 0) {
+        if (Array.isArray(data.destinations) && data.destinations.length >= DEFAULT_DESTINATIONS.length) {
           destinations = data.destinations;
-          localStorage.setItem(STORAGE_DESTINATIONS, JSON.stringify(destinations));
+          setPersistentItem(STORAGE_DESTINATIONS, JSON.stringify(destinations));
         }
         applyRoleUI();
         renderPresetChips(document.getElementById('destSearch').value);
@@ -779,7 +1274,7 @@
 
     function switchRoleDirect(role) {
       currentRole = role;
-      localStorage.setItem(STORAGE_ROLE, role);
+      setPersistentItem(STORAGE_ROLE, role);
       closeRoleModal();
       applyRoleUI();
       calculate();
@@ -801,15 +1296,19 @@
       const isAdmin = currentRole === 'admin';
 
       const roleLabel = document.getElementById('roleLabelTop');
+      const syncSub = document.getElementById('syncStatusText');
       if (isAdmin) {
         roleLabel.innerHTML = '<span>👑 Admin</span>';
         roleLabel.className = 'text-[10px] font-extrabold text-[#ff6b72] uppercase tracking-wider flex items-center justify-end gap-1';
+        syncSub.textContent = 'Sesión guardada';
       } else if (currentRole === 'invitado') {
         roleLabel.innerHTML = '<span>🚖 Compañero</span>';
         roleLabel.className = 'text-[10px] font-extrabold text-amber-400 uppercase tracking-wider flex items-center justify-end gap-1';
+        syncSub.textContent = 'Sesión guardada';
       } else {
         roleLabel.innerHTML = '<span>👤 Cliente</span>';
         roleLabel.className = 'text-[10px] font-extrabold text-[#00aeef] uppercase tracking-wider flex items-center justify-end gap-1';
+        syncSub.textContent = 'Cambiar acceso';
       }
 
       document.getElementById('adminToolbar').classList.toggle('hidden', !isAdmin);
@@ -839,7 +1338,7 @@
       document.getElementById('localBtnSubtext').textContent =
         `$${appConfig.localDia} Día • $${appConfig.localNoche} Noche • $${appConfig.localMadrugada} Mad.`;
       document.getElementById('foraneoBtnSubtext').textContent = isOperator
-        ? `Rutas o $${appConfig.kmRate}/km`
+        ? `${destinations.length} destinos o $${appConfig.kmRate}/km`
         : 'Selecciona tu destino';
 
       renderPresetChips(document.getElementById('destSearch').value);
@@ -899,12 +1398,16 @@
       return Math.round(amount * 100) / 100;
     }
 
+    function normalizeText(str) {
+      return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    }
+
     function renderPresetChips(filterText = '') {
       const container = document.getElementById('presetChips');
-      const query = filterText.trim().toLowerCase();
+      const query = normalizeText(filterText.trim());
       const filtered = query
-        ? destinations.filter(d => d.name.toLowerCase().includes(query))
-        : destinations;
+        ? destinations.filter(d => normalizeText(d.name).includes(query))
+        : destinations.slice(0, 60);
 
       const isOperator = currentRole === 'invitado' || currentRole === 'admin';
       container.innerHTML = '';
@@ -918,7 +1421,7 @@
         return;
       }
 
-      filtered.forEach(dest => {
+      filtered.slice(0, 80).forEach(dest => {
         const isSelected = selectedDestinationName.toLowerCase() === dest.name.toLowerCase();
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -953,7 +1456,7 @@
       const clearBtn = document.getElementById('clearSearchBtn');
       clearBtn.classList.toggle('hidden', val.trim().length === 0);
 
-      const exactMatch = destinations.find(d => d.name.toLowerCase() === val.trim().toLowerCase());
+      const exactMatch = destinations.find(d => normalizeText(d.name) === normalizeText(val.trim()));
       const isOperator = currentRole === 'invitado' || currentRole === 'admin';
 
       if (exactMatch) {
@@ -980,7 +1483,7 @@
     function handleManualKmInput() {
       const currentName = document.getElementById('destSearch').value.trim();
       const kmVal = parseFloat(document.getElementById('kmInput').value) || 0;
-      const match = destinations.find(d => d.name.toLowerCase() === currentName.toLowerCase());
+      const match = destinations.find(d => normalizeText(d.name) === normalizeText(currentName));
 
       if (match && match.km === kmVal && match.basePrice) {
         selectedRegisteredPrice = match.basePrice;
@@ -1014,7 +1517,7 @@
         return;
       }
 
-      const alreadyExists = destinations.some(d => d.name.toLowerCase() === nameVal.toLowerCase());
+      const alreadyExists = destinations.some(d => normalizeText(d.name) === normalizeText(nameVal));
       if (alreadyExists) {
         banner.classList.add('hidden');
       } else {
@@ -1031,13 +1534,14 @@
       const customPriceVal = parseFloat(document.getElementById('customBasePriceInput').value) || null;
       if (nameVal.length < 2 || kmVal <= 0) return;
 
-      const newEntry = { name: nameVal, km: kmVal };
-      if (customPriceVal && customPriceVal > 0) newEntry.basePrice = customPriceVal;
+      const autoRoundedPrice = Math.round((kmVal * appConfig.kmRate) / 50) * 50;
+      const finalBasePrice = (customPriceVal && customPriceVal > 0) ? customPriceVal : autoRoundedPrice;
 
+      const newEntry = { name: nameVal, km: kmVal, basePrice: finalBasePrice };
       destinations.push(newEntry);
       persistDestinations(true);
       selectedDestinationName = nameVal;
-      selectedRegisteredPrice = newEntry.basePrice || null;
+      selectedRegisteredPrice = finalBasePrice;
       document.getElementById('customBasePriceInput').value = '';
       checkSaveNewBanner();
       renderPresetChips(nameVal);
@@ -1264,7 +1768,9 @@
     // ==========================================
     function openManageModal() {
       if (currentRole !== 'admin') return;
-      renderManageList();
+      document.getElementById('modalFilterInput').value = '';
+      document.getElementById('manageCountSubtitle').textContent = `${destinations.length} destinos registrados • Sincronizado con Firebase`;
+      renderManageList('');
       document.getElementById('manageModal').classList.remove('hidden');
     }
 
@@ -1272,10 +1778,15 @@
       document.getElementById('manageModal').classList.add('hidden');
     }
 
-    function renderManageList() {
+    function renderManageList(filter = '') {
       const list = document.getElementById('manageList');
       list.innerHTML = '';
-      destinations.forEach((dest, index) => {
+      const q = normalizeText(filter.trim());
+      const items = q
+        ? destinations.map((d, idx) => ({ d, idx })).filter(x => normalizeText(x.d.name).includes(q))
+        : destinations.map((d, idx) => ({ d, idx }));
+
+      items.slice(0, 120).forEach(({ d: dest, idx: index }) => {
         const item = document.createElement('div');
         item.className = 'flex items-center justify-between bg-[#040a18] border border-white/10 rounded-xl px-3 py-2';
         const priceBadge = dest.basePrice
@@ -1301,9 +1812,11 @@
       const basePrice = parseFloat(document.getElementById('modalNewPrice').value) || null;
       if (name.length < 2 || km <= 0) return;
 
-      const existingIdx = destinations.findIndex(d => d.name.toLowerCase() === name.toLowerCase());
-      const newObj = { name, km };
-      if (basePrice && basePrice > 0) newObj.basePrice = basePrice;
+      const autoRounded = Math.round((km * appConfig.kmRate) / 50) * 50;
+      const finalPrice = (basePrice && basePrice > 0) ? basePrice : autoRounded;
+
+      const existingIdx = destinations.findIndex(d => normalizeText(d.name) === normalizeText(name));
+      const newObj = { name, km, basePrice: finalPrice };
 
       if (existingIdx >= 0) destinations[existingIdx] = newObj;
       else destinations.push(newObj);
@@ -1312,7 +1825,8 @@
       document.getElementById('modalNewName').value = '';
       document.getElementById('modalNewKm').value = '';
       document.getElementById('modalNewPrice').value = '';
-      renderManageList();
+      document.getElementById('manageCountSubtitle').textContent = `${destinations.length} destinos registrados • Sincronizado con Firebase`;
+      renderManageList(document.getElementById('modalFilterInput').value);
       renderPresetChips(document.getElementById('destSearch').value);
       checkSaveNewBanner();
     }
@@ -1321,7 +1835,8 @@
       if (currentRole !== 'admin') return;
       destinations.splice(index, 1);
       persistDestinations(true);
-      renderManageList();
+      document.getElementById('manageCountSubtitle').textContent = `${destinations.length} destinos registrados • Sincronizado con Firebase`;
+      renderManageList(document.getElementById('modalFilterInput').value);
       renderPresetChips(document.getElementById('destSearch').value);
       checkSaveNewBanner();
     }
@@ -1330,7 +1845,8 @@
       if (currentRole !== 'admin') return;
       destinations = [...DEFAULT_DESTINATIONS];
       persistDestinations(true);
-      renderManageList();
+      document.getElementById('manageCountSubtitle').textContent = `${destinations.length} destinos registrados • Sincronizado con Firebase`;
+      renderManageList('');
       renderPresetChips(document.getElementById('destSearch').value);
       checkSaveNewBanner();
     }
@@ -1431,11 +1947,13 @@
       });
     }
 
-    // Inicialización
+    // Inicialización con restauración persistente
     applyRoleUI();
     updateClockAndAutoShift();
     setInterval(updateClockAndAutoShift, 1000);
-    updateNetworkBadge();
+    hydratePersistentSession().then(() => {
+      updateNetworkBadge();
+    });
   </script>
 </body>
 </html>
