@@ -483,7 +483,7 @@
       <div class="space-y-3 text-xs">
         <div>
           <label class="block font-bold text-slate-300 mb-1">URL de Firebase Realtime Database</label>
-          <input id="cfgFirebaseUrl" type="url" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com"
+          <input id="cfgFirebaseUrl" type="url" placeholder="https://uber-macias-tarifas-default-rtdb.firebaseio.com"
             class="w-full bg-[#040a18] border border-slate-700 rounded-xl px-3 py-2 text-white placeholder-slate-500 outline-none focus:border-[#00aeef]" />
           <p class="text-[10px] text-slate-400 mt-1">Al guardar aquí, todos tus compañeros y clientes sincronizarán tus tarifas al conectarse a internet.</p>
         </div>
@@ -570,9 +570,9 @@
 
   <script>
     // ==========================================
-    // CONFIGURACIÓN INICIAL (Puedes cambiarla desde el Panel Admin)
+    // CONFIGURACIÓN INICIAL CON TU URL DE FIREBASE
     // ==========================================
-    const DEFAULT_FIREBASE_URL = ''; // Pega aquí tu URL de Firebase si deseas que venga fija (ej: https://tu-app-default-rtdb.firebaseio.com)
+    const DEFAULT_FIREBASE_URL = 'https://uber-macias-tarifas-default-rtdb.firebaseio.com';
     const STORAGE_DESTINATIONS = 'uber_macias_destinos_v3';
     const STORAGE_CONFIG = 'uber_macias_config_v3';
     const STORAGE_ROLE = 'uber_macias_role_v3';
@@ -670,7 +670,11 @@
     function loadConfig() {
       try {
         const saved = localStorage.getItem(STORAGE_CONFIG);
-        if (saved) return { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (!parsed.firebaseUrl) parsed.firebaseUrl = DEFAULT_FIREBASE_URL;
+          return { ...DEFAULT_CONFIG, ...parsed };
+        }
       } catch (e) {}
       return { ...DEFAULT_CONFIG };
     }
@@ -703,7 +707,7 @@
     }
 
     function getCleanFirebaseUrl() {
-      const raw = (appConfig.firebaseUrl || '').trim();
+      const raw = (appConfig.firebaseUrl || DEFAULT_FIREBASE_URL).trim();
       if (!raw) return '';
       return raw.endsWith('/') ? raw.slice(0, -1) : raw;
     }
@@ -796,7 +800,6 @@
       const isOperator = currentRole === 'invitado' || currentRole === 'admin';
       const isAdmin = currentRole === 'admin';
 
-      // Etiqueta superior
       const roleLabel = document.getElementById('roleLabelTop');
       if (isAdmin) {
         roleLabel.innerHTML = '<span>👑 Admin</span>';
@@ -809,17 +812,14 @@
         roleLabel.className = 'text-[10px] font-extrabold text-[#00aeef] uppercase tracking-wider flex items-center justify-end gap-1';
       }
 
-      // Barra Admin
       document.getElementById('adminToolbar').classList.toggle('hidden', !isAdmin);
       document.getElementById('manageLinkBtn').classList.toggle('hidden', !isAdmin);
 
-      // Secciones exclusivas de Operadores (Invitado + Admin)
       document.getElementById('operatorKmSection').classList.toggle('hidden', !isOperator);
       document.getElementById('operatorRoundingSection').classList.toggle('hidden', !isOperator);
       document.getElementById('operatorBreakdownBox').classList.toggle('hidden', !isOperator);
       document.getElementById('clientSummaryBox').classList.toggle('hidden', isOperator);
 
-      // Botones WhatsApp (Cliente vs Operador)
       const btnClient = document.getElementById('btnClientWhatsApp');
       const btnOp = document.getElementById('btnOperatorCopy');
       if (isOperator) {
@@ -832,12 +832,10 @@
         btnOp.classList.remove('flex');
       }
 
-      // Badges de porcentaje en turnos
       document.querySelectorAll('.operator-only').forEach(el => {
         el.classList.toggle('hidden', !isOperator);
       });
 
-      // Subtextos de botones principales
       document.getElementById('localBtnSubtext').textContent =
         `$${appConfig.localDia} Día • $${appConfig.localNoche} Noche • $${appConfig.localMadrugada} Mad.`;
       document.getElementById('foraneoBtnSubtext').textContent = isOperator
@@ -852,7 +850,7 @@
     // CONFIGURACIÓN ADMIN
     // ==========================================
     function openCloudSettingsModal() {
-      document.getElementById('cfgFirebaseUrl').value = appConfig.firebaseUrl || '';
+      document.getElementById('cfgFirebaseUrl').value = appConfig.firebaseUrl || DEFAULT_FIREBASE_URL;
       document.getElementById('cfgLocalDia').value = appConfig.localDia;
       document.getElementById('cfgLocalNoche').value = appConfig.localNoche;
       document.getElementById('cfgLocalMad').value = appConfig.localMadrugada;
@@ -867,7 +865,7 @@
     }
 
     function saveAdminSettings() {
-      appConfig.firebaseUrl = document.getElementById('cfgFirebaseUrl').value.trim();
+      appConfig.firebaseUrl = document.getElementById('cfgFirebaseUrl').value.trim() || DEFAULT_FIREBASE_URL;
       appConfig.localDia = parseFloat(document.getElementById('cfgLocalDia').value) || 80;
       appConfig.localNoche = parseFloat(document.getElementById('cfgLocalNoche').value) || 100;
       appConfig.localMadrugada = parseFloat(document.getElementById('cfgLocalMad').value) || 150;
@@ -1150,7 +1148,6 @@
       let baseLabelText = '';
 
       if (serviceType === 'local') {
-        // Tarifa local fija: $80 día, $100 noche, $150 madrugada
         base = appConfig.localDia;
         if (activeShift === 'dia') total = appConfig.localDia;
         if (activeShift === 'nocturno') total = appConfig.localNoche;
@@ -1190,7 +1187,6 @@
         }
       }
 
-      // Actualizar vista Cliente Final
       document.getElementById('clientShiftText').textContent = `${shiftInfo.name} (${shiftInfo.range})`;
       if (serviceType === 'local') {
         document.getElementById('clientRouteText').textContent = 'Servicio Local en Villa Juárez';
@@ -1200,7 +1196,6 @@
           : 'Selecciona un destino arriba';
       }
 
-      // Actualizar desglose Operador
       const routeRow = document.getElementById('routeSummaryRow');
       if (serviceType === 'foraneo' && destInputVal) {
         routeRow.classList.remove('hidden');
@@ -1239,7 +1234,6 @@
         roundingRow.classList.remove('flex');
       }
 
-      // Total grande
       if (serviceType === 'foraneo' && total === 0) {
         document.getElementById('totalPrice').textContent = '---';
       } else {
