@@ -586,10 +586,14 @@
           <input id="modalNewPrice" type="number" inputmode="numeric" step="10" placeholder="$ Día"
             class="col-span-3 bg-[#07132c] border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-[#00aeef]" />
         </div>
-        <div class="flex items-center justify-between text-[10px] text-slate-400">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-300">
           <label class="inline-flex items-center gap-1.5 cursor-pointer">
             <input id="modalAutoPrefixCol" type="checkbox" checked class="rounded border-slate-600 bg-[#07132c] text-[#00aeef]" />
             <span>Anteponer "Col. " automáticamente si es colonia</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer bg-amber-500/10 border border-amber-400/30 px-2 py-1 rounded-lg text-amber-200 font-semibold">
+            <input id="modalLockPrice" type="checkbox" onchange="handleLockPriceToggle()" class="rounded border-amber-400/60 bg-[#07132c] text-amber-400" />
+            <span>🔒 Blindar precio</span>
           </label>
         </div>
         <button id="saveDestModalBtn" type="button" onclick="addDestinationFromModal()"
@@ -1953,11 +1957,34 @@
       document.getElementById('manageModal').classList.add('hidden');
     }
 
+    function computeStandardBasePrice(km) {
+      const cleanKm = parseFloat(km) || 0;
+      if (cleanKm <= 0) return '';
+      return Math.round((cleanKm * appConfig.kmRate) / 50) * 50;
+    }
+
     function autoSuggestPriceFromKm() {
-      if (editingIndex !== null) return;
       const km = parseFloat(document.getElementById('modalNewKm').value) || 0;
-      if (km > 0) {
-        document.getElementById('modalNewPrice').placeholder = `${Math.round((km * appConfig.kmRate) / 50) * 50}`;
+      const isLocked = document.getElementById('modalLockPrice').checked;
+      const priceInput = document.getElementById('modalNewPrice');
+
+      if (km <= 0) {
+        priceInput.placeholder = '$ Día';
+        if (!isLocked) priceInput.value = '';
+        return;
+      }
+
+      const calculated = computeStandardBasePrice(km);
+      priceInput.placeholder = `${calculated}`;
+      if (!isLocked) {
+        priceInput.value = calculated;
+      }
+    }
+
+    function handleLockPriceToggle() {
+      const isLocked = document.getElementById('modalLockPrice').checked;
+      if (!isLocked) {
+        autoSuggestPriceFromKm();
       }
     }
 
@@ -1965,12 +1992,17 @@
       const dest = destinations[index];
       if (!dest) return;
       editingIndex = index;
+      const calcPrice = computeStandardBasePrice(dest.km);
+      const currentPrice = dest.basePrice || calcPrice;
+      const isLocked = Boolean(dest.lockedPrice) || (currentPrice !== calcPrice);
+
       document.getElementById('manageFormTitle').textContent = `Editando: ${dest.name}`;
       document.getElementById('cancelEditBtn').classList.remove('hidden');
       document.getElementById('saveDestModalBtn').textContent = '✓ Guardar Cambios y Subir a la Nube';
       document.getElementById('modalNewName').value = dest.name;
       document.getElementById('modalNewKm').value = dest.km;
-      document.getElementById('modalNewPrice').value = dest.basePrice || Math.round((dest.km * appConfig.kmRate) / 50) * 50;
+      document.getElementById('modalLockPrice').checked = isLocked;
+      document.getElementById('modalNewPrice').value = isLocked ? currentPrice : calcPrice;
       document.getElementById('modalAutoPrefixCol').checked = false;
       document.getElementById('modalNewName').focus();
     }
@@ -1983,6 +2015,8 @@
       document.getElementById('modalNewName').value = '';
       document.getElementById('modalNewKm').value = '';
       document.getElementById('modalNewPrice').value = '';
+      document.getElementById('modalNewPrice').placeholder = '$ Día';
+      document.getElementById('modalLockPrice').checked = false;
       document.getElementById('modalAutoPrefixCol').checked = true;
     }
 
@@ -1997,11 +2031,14 @@
       items.slice(0, 150).forEach(({ d: dest, idx: index }) => {
         const item = document.createElement('div');
         item.className = 'flex items-center justify-between gap-2 bg-[#040a18] border border-white/10 rounded-xl px-3 py-2';
-        const priceVal = dest.basePrice || (Math.round((dest.km * appConfig.kmRate) / 50) * 50);
+        const priceVal = dest.basePrice || computeStandardBasePrice(dest.km);
+        const lockBadge = dest.lockedPrice
+          ? `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-400/35 text-[10px] font-bold text-amber-300">🔒 Blindado</span>`
+          : '';
         item.innerHTML = `
           <div class="min-w-0">
             <div class="text-xs font-bold text-white truncate">${dest.name}</div>
-            <div class="text-[11px] text-[#00aeef]">${dest.km} km <span class="text-emerald-400 font-bold ml-1.5">• $${priceVal} día</span></div>
+            <div class="text-[11px] text-[#00aeef]">${dest.km} km <span class="text-emerald-400 font-bold ml-1.5">• $${priceVal} día</span>${lockBadge}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" onclick="startEditDestination(${index})" class="text-xs text-[#00aeef] hover:text-sky-300 px-2.5 py-1 rounded-lg bg-[#00aeef]/15 font-bold">
@@ -2022,13 +2059,21 @@
       const km = parseFloat(document.getElementById('modalNewKm').value) || 0;
       const basePriceInput = parseFloat(document.getElementById('modalNewPrice').value);
       const autoPrefix = document.getElementById('modalAutoPrefixCol').checked;
+      const isLocked = document.getElementById('modalLockPrice').checked;
 
       if (rawName.length < 2 || km <= 0) return;
 
       const finalName = formatColoniaPrefix(rawName, autoPrefix);
-      const autoRounded = Math.round((km * appConfig.kmRate) / 50) * 50;
-      const finalPrice = (!isNaN(basePriceInput) && basePriceInput > 0) ? basePriceInput : autoRounded;
-      const newObj = { name: finalName, km: km, basePrice: finalPrice };
+      const autoRounded = computeStandardBasePrice(km);
+      const finalPrice = isLocked
+        ? ((!isNaN(basePriceInput) && basePriceInput > 0) ? basePriceInput : autoRounded)
+        : autoRounded;
+      const newObj = {
+        name: finalName,
+        km: km,
+        basePrice: finalPrice,
+        lockedPrice: isLocked
+      };
 
       if (editingIndex !== null && destinations[editingIndex]) {
         destinations[editingIndex] = newObj;
