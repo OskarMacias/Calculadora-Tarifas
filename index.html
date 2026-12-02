@@ -181,11 +181,28 @@
 
       <!-- Panel de Destinos (Foráneo) -->
       <div id="kmContainer" class="hidden pt-2 border-t border-white/10 space-y-3">
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[#00aeef]"></span>
+            Sentido del traslado (misma tarifa y distancia)
+          </label>
+          <div class="grid grid-cols-2 gap-1.5 bg-[#040a18] p-1 rounded-xl border border-slate-800">
+            <button type="button" id="dirToCuliacan" onclick="setRouteDirection('to_culiacan')"
+              class="py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-[#00aeef] text-slate-950 transition-all text-center">
+              Villa Juárez → Destino
+            </button>
+            <button type="button" id="dirFromCuliacan" onclick="setRouteDirection('from_culiacan')"
+              class="py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-all text-center">
+              Destino → Villa Juárez
+            </button>
+          </div>
+        </div>
+
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <label for="destSearch" class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+            <label id="destSearchLabel" for="destSearch" class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-[#e31b23]"></span>
-              Destino (Villa Juárez ↔ Destino)
+              Destino (Villa Juárez → Destino)
             </label>
             <button id="manageLinkBtn" type="button" onclick="openManageModal()"
               class="hidden text-[11px] font-semibold text-[#00aeef] hover:text-sky-300 underline underline-offset-2">
@@ -1212,6 +1229,7 @@
     let destinations = loadDestinations();
     let currentRole = localStorage.getItem(STORAGE_ROLE) || 'cliente';
     let serviceType = 'local';
+    let routeDirection = 'to_culiacan';
     let shiftMode = 'auto';
     let activeShift = 'dia';
     let roundingMode = 'nearest';
@@ -1473,6 +1491,41 @@
     // ==========================================
     // LÓGICA DE DESTINOS Y CÁLCULO
     // ==========================================
+    function getRouteLabel(destVal) {
+      const cleanDest = (destVal || '').trim();
+      if (!cleanDest) {
+        return routeDirection === 'from_culiacan'
+          ? 'Origen (ej. 10 de Mayo) → Villa Juárez'
+          : 'Villa Juárez → Destino';
+      }
+      return routeDirection === 'from_culiacan'
+        ? `${cleanDest} → Villa Juárez`
+        : `Villa Juárez → ${cleanDest}`;
+    }
+
+    function setRouteDirection(dir) {
+      routeDirection = dir === 'from_culiacan' ? 'from_culiacan' : 'to_culiacan';
+      const btnTo = document.getElementById('dirToCuliacan');
+      const btnFrom = document.getElementById('dirFromCuliacan');
+      const lbl = document.getElementById('destSearchLabel');
+      const input = document.getElementById('destSearch');
+
+      if (btnTo && btnFrom) {
+        if (routeDirection === 'from_culiacan') {
+          btnFrom.className = 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-[#00aeef] text-slate-950 transition-all text-center';
+          btnTo.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-all text-center';
+          if (lbl) lbl.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#e31b23]"></span> ¿Dónde estás? (Origen → Villa Juárez)';
+          if (input) input.placeholder = 'Elige o escribe tu colonia (ej. 10 de Mayo)...';
+        } else {
+          btnTo.className = 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-[#00aeef] text-slate-950 transition-all text-center';
+          btnFrom.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition-all text-center';
+          if (lbl) lbl.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#e31b23]"></span> Destino (Villa Juárez → Destino)';
+          if (input) input.placeholder = 'Escribe colonia (ej. 10 de Mayo) o destino...';
+        }
+      }
+      calculate();
+    }
+
     function getShiftFromHour(hour) {
       if (hour >= 6 && hour < 18) return 'dia';
       if (hour >= 18 && hour < 23) return 'nocturno';
@@ -1790,15 +1843,17 @@
         document.getElementById('clientRouteText').textContent = 'Servicio Local en Villa Juárez';
       } else {
         document.getElementById('clientRouteText').textContent = destInputVal
-          ? `Villa Juárez ↔ ${destInputVal}`
-          : 'Selecciona un destino arriba';
+          ? getRouteLabel(destInputVal)
+          : (routeDirection === 'from_culiacan'
+              ? 'Elige tu punto de partida → Villa Juárez'
+              : 'Selecciona un destino arriba');
       }
 
       const routeRow = document.getElementById('routeSummaryRow');
       if (serviceType === 'foraneo' && destInputVal) {
         routeRow.classList.remove('hidden');
         routeRow.classList.add('flex');
-        document.getElementById('routeSummaryText').textContent = `Villa Juárez ↔ ${destInputVal}`;
+        document.getElementById('routeSummaryText').textContent = getRouteLabel(destInputVal);
       } else {
         routeRow.classList.add('hidden');
         routeRow.classList.remove('flex');
@@ -2004,17 +2059,27 @@
       const shiftInfo = SHIFTS[activeShift];
       const total = document.getElementById('totalPrice').textContent;
       const destName = document.getElementById('destSearch').value.trim();
+      const horaSolicitada = formatQuoteTime12h();
 
       let trayecto = 'Servicio Local en Villa Juárez';
       if (serviceType === 'foraneo') {
-        trayecto = destName ? `Villa Juárez ↔ ${destName}` : 'Traslado Foráneo (por cotizar)';
+        trayecto = destName
+          ? getRouteLabel(destName)
+          : (routeDirection === 'from_culiacan'
+              ? 'Origen hacia Villa Juárez (por confirmar punto de partida)'
+              : 'Traslado Foráneo (por cotizar)');
       }
 
       const priceLine = total === '---'
-        ? '• Solicito cotización para este destino'
-        : `• *Tarifa estimada: $${total} MXN*`;
+        ? '• *Tarifa:* Por confirmar según destino'
+        : `• *Tarifa estimada:* $${total} MXN`;
 
-      const msg = `Hola *Uber Macías*, me gustaría solicitar un traslado:\n• Trayecto: ${trayecto}\n• Horario: ${shiftInfo.name}\n${priceLine}`;
+      const msg = `Hola *Uber Macías*, me gustaría solicitar información de este traslado:
+• *Trayecto:* ${trayecto}
+• *Horario:* ${shiftInfo.name}
+• *Hora requerida:* ${horaSolicitada}
+• *Modalidad:* Servicio directo de un punto a otro (máximo 4 personas)
+${priceLine}`;
       window.open(`https://wa.me/526672337885?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -2046,11 +2111,19 @@
       let servicioTxt = 'Servicio Local (Villa Juárez)';
       if (serviceType === 'foraneo') {
         servicioTxt = destName
-          ? `Traslado Foráneo: Villa Juárez ↔ ${destName}`
-          : 'Traslado Foráneo';
+          ? `Traslado Foráneo: ${getRouteLabel(destName)}`
+          : (routeDirection === 'from_culiacan'
+              ? 'Traslado Foráneo: Origen → Villa Juárez'
+              : 'Traslado Foráneo');
       }
 
-      const text = `🚖 *Uber Macías - Cotización formal*\n• *Servicio:* ${servicioTxt}\n• *Horario:* ${shiftInfo.name}\n• *Hora solicitada:* ${horaSolicitada}\n• *Modalidad:* Servicio directo de un punto a otro (máximo 4 pasajeros)\n• *Total estimado:* $${total} MXN\n_Viaja seguro, llega tranquilo • Tel. 667 233 7885_`;
+      const text = `🚖 *Uber Macías* le envía su cotización del servicio solicitado:
+• *Servicio:* ${servicioTxt}
+• *Horario:* ${shiftInfo.name}
+• *Hora requerida:* ${horaSolicitada}
+• *Modalidad:* Servicio directo de un punto a otro, para un máximo de 4 personas
+• *Total estimado:* $${total} MXN
+_Quedamos a sus órdenes • Tel. 667 233 7885_`;
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(showCopiedFeedback);
@@ -2121,4 +2194,4 @@
     });
   </script>
 </body>
-  </html>
+</html>
