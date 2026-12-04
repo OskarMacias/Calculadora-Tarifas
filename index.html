@@ -28,14 +28,13 @@
       background: transparent;
       border: 0;
     }
-    button { cursor: pointer; }
+    button { cursor: pointer; touch-action: manipulation; }
     a { color: inherit; text-decoration: none; }
     svg { display: block; }
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     input[type="number"] { -moz-appearance: textfield; }
 
-    /* Brand styles */
     .brand-card {
       background: linear-gradient(160deg, rgba(13, 33, 74, 0.88) 0%, rgba(6, 15, 36, 0.96) 100%);
       border: 1px solid rgba(0, 174, 239, 0.28);
@@ -59,7 +58,6 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Self-contained Utility Classes (100% Offline-ready, zero CDN needed) */
     .hidden { display: none !important; }
     .block { display: block; }
     .flex { display: flex; }
@@ -345,13 +343,13 @@
       <div class="absolute -left-10 -bottom-10 w-32 h-32 bg-[#e31b23]/15 rounded-full blur-2xl pointer-events-none"></div>
 
       <div class="flex items-center justify-between gap-2 relative z-10">
-        <!-- Logotipo estilo Banner -->
+        <!-- Logotipo -->
         <div class="flex items-center gap-2">
-          <svg viewBox="0 0 175 62" class="w-32 h-11 drop-shadow-[0_2px_10px_rgba(0,174,239,0.3)]">
+          <svg viewBox="0 0 175 62" class="w-32 h-11">
             <path d="M 18 14 Q 68 2 115 13" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
             <path d="M 42 15 Q 76 8 108 15" fill="none" stroke="#00aeef" stroke-width="2" stroke-linecap="round"/>
-            <text x="16" y="34" fill="#ffffff" font-family="Inter, sans-serif" font-weight="900" font-style="italic" font-size="22" letter-spacing="-0.5">Uber</text>
-            <text x="12" y="54" fill="#e2e8f0" font-family="Inter, sans-serif" font-weight="900" font-style="italic" font-size="22" letter-spacing="-0.5">Macías</text>
+            <text x="16" y="34" fill="#ffffff" font-family="sans-serif" font-weight="900" font-style="italic" font-size="22" letter-spacing="-0.5">Uber</text>
+            <text x="12" y="54" fill="#e2e8f0" font-family="sans-serif" font-weight="900" font-style="italic" font-size="22" letter-spacing="-0.5">Macías</text>
             <g transform="translate(116, 4)">
               <path d="M 15 0 C 6.7 0 0 6.7 0 15 C 0 25.5 15 39 15 39 C 15 39 30 25.5 30 15 C 30 6.7 23.3 0 15 0 Z" fill="#e31b23"/>
               <circle cx="15" cy="14" r="5.5" fill="#060f24"/>
@@ -683,7 +681,6 @@
 
       <!-- Botones de Acción -->
       <div class="space-y-2">
-        <!-- Cliente: Abre directo WhatsApp con el mensaje listo -->
         <button id="btnClientWhatsApp" type="button" onclick="sendWhatsAppClient()"
           class="w-full py-3.5 px-4 rounded-2xl bg-[#25d366] hover:bg-[#20bd5a] active:scale-[0.99] text-slate-950 font-extrabold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#25d366]/20">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 fill-current" viewBox="0 0 24 24">
@@ -692,7 +689,6 @@
           <span>Pedir este Viaje por WhatsApp</span>
         </button>
 
-        <!-- Operadores: Copiar cotización al portapapeles -->
         <button id="btnOperatorCopy" type="button" onclick="copyQuote()"
           class="hidden w-full py-3.5 px-4 rounded-2xl bg-[#25d366] hover:bg-[#20bd5a] active:scale-[0.99] text-slate-950 font-extrabold text-sm transition-all items-center justify-center gap-2 shadow-lg shadow-[#25d366]/20">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 fill-current" viewBox="0 0 24 24">
@@ -717,7 +713,7 @@
     </section>
   </div>
 
-  <!-- MODAL 1: Selección de Perfil / Acceso (Cliente, Invitado, Admin) -->
+  <!-- MODAL 1: Selección de Perfil / Acceso -->
   <div id="roleModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="brand-card rounded-3xl w-full max-w-sm p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -831,7 +827,6 @@
         <button type="button" onclick="closeManageModal()" class="p-1.5 rounded-xl bg-white/5 text-slate-300 hover:text-white">✕</button>
       </div>
 
-      <!-- Formulario Agregar / Guardar Edición -->
       <div class="p-4 bg-[#040a18]/90 border-b border-white/10 space-y-2">
         <div class="flex items-center justify-between">
           <span id="manageFormTitle" class="text-[11px] font-bold uppercase tracking-wider text-[#00aeef]">Agregar nuevo destino</span>
@@ -881,9 +876,6 @@
   </div>
 
   <script>
-    // ==========================================
-    // CONFIGURACIÓN INICIAL CON TU URL DE FIREBASE
-    // ==========================================
     const DEFAULT_FIREBASE_URL = 'https://uber-macias-tarifas-default-rtdb.firebaseio.com';
     const STORAGE_DESTINATIONS = 'uber_macias_destinos_v6';
     const STORAGE_CONFIG = 'uber_macias_config_v6';
@@ -1368,71 +1360,21 @@
     ];
 
     const NON_COLONIA_NAMES = new Set([
-      "aeropuerto",
-      "aguaruto",
-      "altata malecón",
-      "altata playa",
-      "bacurimí",
-      "campo chaparral",
-      "campo clouthier",
-      "campo el diez",
-      "campo el huarache",
-      "campo la flor",
-      "campo nogalitos",
-      "campo paralelo 38",
-      "campo porvenir",
-      "campo pénjamo",
-      "campo pía",
-      "campo santa teresa",
-      "campo victoria",
-      "canaco",
-      "central culiacán",
-      "centro culiacán",
-      "cerrucho",
-      "culiacancito",
-      "desarrollo urbano tres ríos",
-      "dorada (zona dorada)",
-      "el diez",
-      "el molino",
-      "el quemadito",
-      "el ranchito",
-      "el salado",
-      "eldorado",
-      "explanada",
-      "feria ganadera",
-      "ferrominio",
-      "forum",
-      "hospital civil",
-      "hospital costa rica",
-      "hospital de la mujer",
-      "hospital general",
-      "hospital pediátrico",
-      "imss tomateros",
-      "industrial bravo",
-      "industrial el palmito",
-      "jardín botánico",
-      "la 20",
-      "la 50",
-      "la palma",
-      "la platanera",
-      "las bebelamas de sataya",
-      "las puentes",
-      "ley del valle",
-      "mercado de abastos",
-      "navolato",
-      "palacio de gobierno",
-      "pemex",
-      "plaza sendero",
-      "san pedro",
-      "san pedro (culiacán)",
-      "sataya",
-      "sector abastos",
-      "uadeo",
-      "villa juárez (sector sur culiacán)",
-      "villamoros",
-      "zona centro",
-      "zona dorada",
-      "zona industrial el palmito"
+      "aeropuerto", "aguaruto", "altata malecón", "altata playa", "bacurimí",
+      "campo chaparral", "campo clouthier", "campo el diez", "campo el huarache",
+      "campo la flor", "campo nogalitos", "campo paralelo 38", "campo porvenir",
+      "campo pénjamo", "campo pía", "campo santa teresa", "campo victoria",
+      "canaco", "central culiacán", "centro culiacán", "cerrucho", "culiacancito",
+      "desarrollo urbano tres ríos", "dorada (zona dorada)", "el diez", "el molino",
+      "el quemadito", "el ranchito", "el salado", "eldorado", "explanada",
+      "feria ganadera", "ferrominio", "forum", "hospital civil", "hospital costa rica",
+      "hospital de la mujer", "hospital general", "hospital pediátrico", "imss tomateros",
+      "industrial bravo", "industrial el palmito", "jardín botánico", "la 20", "la 50",
+      "la palma", "la platanera", "las bebelamas de sataya", "las puentes",
+      "ley del valle", "mercado de abastos", "navolato", "palacio de gobierno",
+      "pemex", "plaza sendero", "san pedro", "san pedro (culiacán)", "sataya",
+      "sector abastos", "uadeo", "villa juárez (sector sur culiacán)", "villamoros",
+      "zona centro", "zona dorada", "zona industrial el palmito"
     ]);
 
     function formatColoniaPrefix(name, autoPrefix = true) {
@@ -1444,9 +1386,6 @@
       return `Col. ${clean}`;
     }
 
-    // ==========================================
-    // ALMACENAMIENTO PROFUNDO (IndexedDB + localStorage)
-    // ==========================================
     function openPersistentDB() {
       return new Promise((resolve, reject) => {
         if (!window.indexedDB) return reject('No IDB');
@@ -1524,9 +1463,6 @@
       madrugada: { name: 'Turno Madrugada', range: '11:00pm - 5:59am', rate: 0.60, label: '+60%' }
     };
 
-    // ==========================================
-    // PERSISTENCIA LOCAL Y COLA OFFLINE -> NUBE (FIREBASE)
-    // ==========================================
     function setPendingSyncFlag(flag) {
       hasPendingCloudSync = Boolean(flag);
       setPersistentItem(STORAGE_PENDING_SYNC, hasPendingCloudSync ? '1' : '0');
@@ -1648,7 +1584,6 @@
       const baseUrl = getCleanFirebaseUrl();
       if (!baseUrl || !navigator.onLine) return;
 
-      // Si hay cambios locales hechos sin internet, súbelos primero antes de descargar
       if (hasPendingCloudSync && currentRole === 'admin') {
         await pushDataToFirebase();
         return;
@@ -1673,19 +1608,7 @@
         calculate();
       } catch (e) {}
     }
-        if (Array.isArray(data.destinations) && data.destinations.length >= DEFAULT_DESTINATIONS.length) {
-          destinations = data.destinations;
-          setPersistentItem(STORAGE_DESTINATIONS, JSON.stringify(destinations));
-        }
-        applyRoleUI();
-        renderPresetChips(document.getElementById('destSearch').value);
-        calculate();
-      } catch (e) {}
-    }
 
-    // ==========================================
-    // GESTIÓN DE ROLES (CLIENTE / INVITADO / ADMIN)
-    // ==========================================
     function openRoleModal() {
       document.getElementById('pinInput').value = '';
       document.getElementById('pinErrorMsg').classList.add('hidden');
@@ -1769,9 +1692,6 @@
       checkSaveNewBanner();
     }
 
-    // ==========================================
-    // CONFIGURACIÓN ADMIN
-    // ==========================================
     function openCloudSettingsModal() {
       document.getElementById('cfgFirebaseUrl').value = appConfig.firebaseUrl || DEFAULT_FIREBASE_URL;
       document.getElementById('cfgLocalDia').value = appConfig.localDia;
@@ -1804,9 +1724,6 @@
       calculate();
     }
 
-    // ==========================================
-    // LÓGICA DE DESTINOS Y CÁLCULO
-    // ==========================================
     function formatWaypointName(raw) {
       const clean = (raw || '').trim();
       if (!clean) return '';
@@ -2240,9 +2157,6 @@
       }
     }
 
-    // ==========================================
-    // GESTIÓN Y EDICIÓN DE RUTAS (MODAL ADMIN)
-    // ==========================================
     function openManageModal() {
       if (currentRole !== 'admin') return;
       cancelDestinationEdit();
@@ -2421,9 +2335,6 @@
       checkSaveNewBanner();
     }
 
-    // ==========================================
-    // WHATSAPP CLIENTE Y OPERADOR
-    // ==========================================
     function sendWhatsAppClient() {
       const shiftInfo = SHIFTS[activeShift];
       const total = document.getElementById('totalPrice').textContent;
@@ -2514,9 +2425,6 @@ _Quedamos a sus órdenes • Tel. 667 233 7885_`;
       setTimeout(() => { btnText.textContent = original; }, 2000);
     }
 
-    // ==========================================
-    // ESTADO OFFLINE / ONLINE Y REGISTRO PWA
-    // ==========================================
     function updateNetworkBadge() {
       const pill = document.getElementById('connectionPill');
       if (navigator.onLine) {
@@ -2548,7 +2456,6 @@ _Quedamos a sus órdenes • Tel. 667 233 7885_`;
       deferredPrompt = null;
     }
 
-    // Manifiesto PWA autocontenido (no requiere archivo manifest.json externo)
     (function setupInlineManifest() {
       try {
         const manifestData = {
@@ -2573,53 +2480,12 @@ _Quedamos a sus órdenes • Tel. 667 233 7885_`;
       } catch (e) {}
     })();
 
-    // Service Worker con respaldo local automático (cachea la página en el teléfono para abrir sin internet)
     if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        const swCode = `
-          const CACHE_NAME = 'uber-macias-offline-v6';
-          self.addEventListener('install', (event) => {
-            self.skipWaiting();
-            event.waitUntil(
-              caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']).catch(() => {}))
-            );
-          });
-          self.addEventListener('activate', (event) => {
-            event.waitUntil(
-              caches.keys().then((keys) =>
-                Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-              ).then(() => self.clients.claim())
-            );
-          });
-          self.addEventListener('fetch', (event) => {
-            if (event.request.method !== 'GET') return;
-            const url = new URL(event.request.url);
-            if (url.hostname.includes('firebaseio.com')) return;
-            event.respondWith(
-              fetch(event.request)
-                .then((res) => {
-                  const copy = res.clone();
-                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
-                  return res;
-                })
-                .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./')))
-            );
-          });
-        `;
-        try {
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(() => {
-            navigator.serviceWorker.register('./sw.js').catch(() => {});
-          });
-        } catch (e) {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        }
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
-    });
     }
 
-    // Inicialización con restauración persistente
     applyRoleUI();
     updateClockAndAutoShift();
     setInterval(updateClockAndAutoShift, 1000);
