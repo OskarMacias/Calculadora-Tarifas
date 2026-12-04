@@ -4,43 +4,51 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#050d21" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Uber Macías" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3097/3097180.png" />
+  <link id="dynamicManifestLink" rel="manifest" href="" />
+  <link id="dynamicIconLink" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23050d21'/%3E%3Ccircle cx='256' cy='256' r='200' fill='%2300aeef' fill-opacity='0.16'/%3E%3Ctext x='256' y='245' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-weight='900' font-style='italic' font-size='115'%3EUber%3C/text%3E%3Ctext x='256' y='355' text-anchor='middle' fill='%2300aeef' font-family='sans-serif' font-weight='900' font-style='italic' font-size='112'%3EMacías%3C/text%3E%3C/svg%3E" />
   <title>Uber Macías - Cotizador de Viajes</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { line-height: 1.5; -webkit-text-size-adjust: 100%; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       background: radial-gradient(circle at 50% 0%, #0d2558 0%, #050d21 48%, #02050e 100%);
       color: #f8fafc;
       -webkit-tap-highlight-color: transparent;
       min-height: 100vh;
     }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 100%;
+      color: inherit;
+      background: transparent;
+      border: 0;
+    }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    svg { display: block; }
     input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type="number"] {
-      -moz-appearance: textfield;
-    }
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    /* Brand styles */
     .brand-card {
-      background: linear-gradient(160deg, rgba(13, 33, 74, 0.85) 0%, rgba(6, 15, 36, 0.94) 100%);
-      border: 1px solid rgba(0, 174, 239, 0.25);
-      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+      background: linear-gradient(160deg, rgba(13, 33, 74, 0.88) 0%, rgba(6, 15, 36, 0.96) 100%);
+      border: 1px solid rgba(0, 174, 239, 0.28);
+      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.72), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
     }
     .brand-glow-active {
       border-color: #00aeef !important;
-      background: linear-gradient(160deg, rgba(0, 174, 239, 0.22) 0%, rgba(10, 29, 68, 0.9) 100%) !important;
+      background: linear-gradient(160deg, rgba(0, 174, 239, 0.24) 0%, rgba(10, 29, 68, 0.92) 100%) !important;
       box-shadow: 0 0 20px rgba(0, 174, 239, 0.25), inset 0 1px 0 0 rgba(0, 174, 239, 0.4) !important;
     }
     .crimson-glow-active {
       border-color: #e31b23 !important;
-      background: linear-gradient(160deg, rgba(227, 27, 35, 0.24) 0%, rgba(28, 10, 22, 0.92) 100%) !important;
+      background: linear-gradient(160deg, rgba(227, 27, 35, 0.26) 0%, rgba(28, 10, 22, 0.94) 100%) !important;
       box-shadow: 0 0 20px rgba(227, 27, 35, 0.25), inset 0 1px 0 0 rgba(227, 27, 35, 0.4) !important;
     }
     .silver-text {
@@ -48,12 +56,266 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Self-contained Utility Classes (100% Offline-ready, zero CDN needed) */
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .items-end { align-items: flex-end; }
+    .items-baseline { align-items: baseline; }
+    .justify-start { justify-content: flex-start; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-end { justify-content: flex-end; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .col-span-3 { grid-column: span 3 / span 3; }
+    .col-span-6 { grid-column: span 6 / span 6; }
+
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
+    .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+    .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+    .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+
+    .p-0\.5 { padding: 0.125rem; }
+    .p-1 { padding: 0.25rem; }
+    .p-1\.5 { padding: 0.375rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+    .pt-0\.5 { padding-top: 0.125rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-1\.5 { padding-top: 0.375rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pb-1 { padding-bottom: 0.25rem; }
+    .pb-1\.5 { padding-bottom: 0.375rem; }
+    .pb-3 { padding-bottom: 0.75rem; }
+    .pb-12 { padding-bottom: 3rem; }
+    .pl-9 { padding-left: 2.25rem; }
+    .pr-9 { padding-right: 2.25rem; }
+    .pr-14 { padding-right: 3.5rem; }
+
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-1\.5 { margin-bottom: 0.375rem; }
+    .ml-1\.5 { margin-left: 0.375rem; }
+
+    .w-1\.5 { width: 0.375rem; }
+    .w-2 { width: 0.5rem; }
+    .w-2\.5 { width: 0.625rem; }
+    .w-3\.5 { width: 0.875rem; }
+    .w-4 { width: 1rem; }
+    .w-5 { width: 1.25rem; }
+    .w-8 { width: 2rem; }
+    .w-9 { width: 2.25rem; }
+    .w-32 { width: 8rem; }
+    .w-36 { width: 9rem; }
+    .w-40 { width: 10rem; }
+    .w-full { width: 100%; }
+    .min-w-0 { min-width: 0; }
+    .max-w-sm { max-width: 24rem; }
+    .max-w-md { max-width: 28rem; }
+    .h-1\.5 { height: 0.375rem; }
+    .h-2 { height: 0.5rem; }
+    .h-2\.5 { height: 0.625rem; }
+    .h-3\.5 { height: 0.875rem; }
+    .h-4 { height: 1rem; }
+    .h-5 { height: 1.25rem; }
+    .h-8 { height: 2rem; }
+    .h-9 { height: 2.25rem; }
+    .h-11 { height: 2.75rem; }
+    .h-32 { height: 8rem; }
+    .h-36 { height: 9rem; }
+    .h-40 { height: 10rem; }
+    .min-h-screen { min-height: 100vh; }
+    .max-h-\[88vh\] { max-height: 88vh; }
+
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .fixed { position: fixed; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .left-3 { left: 0.75rem; }
+    .right-2\.5 { right: 0.625rem; }
+    .right-4 { right: 1rem; }
+    .top-2\.5 { top: 0.625rem; }
+    .top-3 { top: 0.75rem; }
+    .-left-10 { left: -2.5rem; }
+    .-right-10 { right: -2.5rem; }
+    .-right-12 { right: -3rem; }
+    .-top-10 { top: -2.5rem; }
+    .-bottom-10 { bottom: -2.5rem; }
+    .-bottom-12 { bottom: -3rem; }
+    .z-10 { z-index: 10; }
+    .z-50 { z-index: 50; }
+    .pointer-events-none { pointer-events: none; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+
+    .rounded { border-radius: 0.25rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-3xl { border-radius: 1.5rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    .border { border-width: 1px; border-style: solid; }
+    .border-t { border-top-width: 1px; border-top-style: solid; }
+    .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+    .border-slate-600 { border-color: #475569; }
+    .border-slate-700 { border-color: #334155; }
+    .border-slate-700\/80 { border-color: rgba(51, 65, 85, 0.8); }
+    .border-slate-800 { border-color: #1e293b; }
+    .border-white\/10 { border-color: rgba(255, 255, 255, 0.1); }
+    .border-white\/15 { border-color: rgba(255, 255, 255, 0.15); }
+    .border-\[\#00aeef\]\/30 { border-color: rgba(0, 174, 239, 0.3); }
+    .border-\[\#00aeef\]\/40 { border-color: rgba(0, 174, 239, 0.4); }
+    .border-\[\#00aeef\]\/50 { border-color: rgba(0, 174, 239, 0.5); }
+    .border-\[\#e31b23\]\/40 { border-color: rgba(227, 27, 35, 0.4); }
+    .border-\[\#e31b23\]\/50 { border-color: rgba(227, 27, 35, 0.5); }
+    .border-emerald-400\/40 { border-color: rgba(52, 211, 153, 0.4); }
+    .border-emerald-500\/25 { border-color: rgba(16, 185, 129, 0.25); }
+    .border-amber-400\/30 { border-color: rgba(251, 191, 36, 0.3); }
+    .border-amber-400\/35 { border-color: rgba(251, 191, 36, 0.35); }
+    .border-amber-400\/60 { border-color: rgba(251, 191, 36, 0.6); }
+    .border-amber-500\/25 { border-color: rgba(245, 158, 11, 0.25); }
+
+    .bg-\[\#040a18\] { background-color: #040a18; }
+    .bg-\[\#040a18\]\/80 { background-color: rgba(4, 10, 24, 0.8); }
+    .bg-\[\#040a18\]\/90 { background-color: rgba(4, 10, 24, 0.9); }
+    .bg-\[\#050d21\] { background-color: #050d21; }
+    .bg-\[\#050d21\]\/70 { background-color: rgba(5, 13, 33, 0.7); }
+    .bg-\[\#07132c\] { background-color: #07132c; }
+    .bg-\[\#00aeef\] { background-color: #00aeef; }
+    .bg-\[\#00aeef\]\/10 { background-color: rgba(0, 174, 239, 0.1); }
+    .bg-\[\#00aeef\]\/15 { background-color: rgba(0, 174, 239, 0.15); }
+    .bg-\[\#00aeef\]\/20 { background-color: rgba(0, 174, 239, 0.2); }
+    .bg-\[\#e31b23\] { background-color: #e31b23; }
+    .bg-\[\#e31b23\]\/15 { background-color: rgba(227, 27, 35, 0.15); }
+    .bg-\[\#e31b23\]\/20 { background-color: rgba(227, 27, 35, 0.2); }
+    .bg-\[\#e31b23\]\/25 { background-color: rgba(227, 27, 35, 0.25); }
+    .bg-\[\#25d366\] { background-color: #25d366; }
+    .bg-white\/5 { background-color: rgba(255, 255, 255, 0.05); }
+    .bg-white\/10 { background-color: rgba(255, 255, 255, 0.1); }
+    .bg-black\/80 { background-color: rgba(0, 0, 0, 0.82); }
+    .bg-emerald-400 { background-color: #34d399; }
+    .bg-emerald-500\/10 { background-color: rgba(16, 185, 129, 0.1); }
+    .bg-emerald-500\/15 { background-color: rgba(16, 185, 129, 0.15); }
+    .bg-amber-400 { background-color: #fbbf24; }
+    .bg-amber-500\/10 { background-color: rgba(245, 158, 11, 0.1); }
+    .bg-amber-500\/15 { background-color: rgba(245, 158, 11, 0.15); }
+
+    .text-white { color: #ffffff; }
+    .text-slate-950 { color: #020617; }
+    .text-slate-200 { color: #e2e8f0; }
+    .text-slate-300 { color: #cbd5e1; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-sky-200 { color: #bae6fd; }
+    .text-sky-300 { color: #7dd3fc; }
+    .text-\[\#00aeef\] { color: #00aeef; }
+    .text-\[\#ff6b72\] { color: #ff6b72; }
+    .text-\[\#25d366\] { color: #25d366; }
+    .text-emerald-200 { color: #a7f3d0; }
+    .text-emerald-300 { color: #6ee7b7; }
+    .text-emerald-400 { color: #34d399; }
+    .text-amber-200 { color: #fde68a; }
+    .text-amber-300 { color: #fcd34d; }
+    .text-amber-400 { color: #fbbf24; }
+
+    .text-\[8px\] { font-size: 8px; }
+    .text-\[9px\] { font-size: 9px; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+    .text-6xl { font-size: 3.75rem; line-height: 1; }
+
+    .font-normal { font-weight: 400; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .font-black { font-weight: 900; }
+    .italic { font-style: italic; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .tracking-widest { letter-spacing: 0.1em; }
+    .leading-tight { line-height: 1.25; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .underline { text-decoration-line: underline; }
+    .underline-offset-2 { text-underline-offset: 2px; }
+    .opacity-75 { opacity: 0.75; }
+    .opacity-80 { opacity: 0.8; }
+
+    .blur-2xl { filter: blur(40px); }
+    .backdrop-blur-sm { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+    .shadow-md { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.25); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.55); }
+    .transition-all { transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); }
+    .transition-colors { transition: color 150ms, background-color 150ms, border-color 150ms; }
+    .fill-current { fill: currentColor; }
+    .placeholder-slate-500::placeholder { color: #64748b; }
+    .placeholder-slate-600::placeholder { color: #475569; }
+    .outline-none { outline: none; }
+
+    .hover\:bg-sky-400:hover { background-color: #38bdf8; }
+    .hover\:bg-white\/15:hover { background-color: rgba(255, 255, 255, 0.15); }
+    .hover\:bg-\[\#20bd5a\]:hover { background-color: #20bd5a; }
+    .hover\:text-white:hover { color: #ffffff; }
+    .hover\:text-sky-300:hover { color: #7dd3fc; }
+    .hover\:text-red-300:hover { color: #fca5a5; }
+    .hover\:text-\[\#25d366\]:hover { color: #25d366; }
+    .hover\:text-\[\#ff6b72\]:hover { color: #ff6b72; }
+    .hover\:border-\[\#00aeef\]:hover { border-color: #00aeef; }
+    .hover\:border-\[\#00aeef\]\/50:hover { border-color: rgba(0, 174, 239, 0.5); }
+    .hover\:border-\[\#00aeef\]\/60:hover { border-color: rgba(0, 174, 239, 0.6); }
+    .focus\:border-\[\#00aeef\]:focus { border-color: #00aeef; }
+    .active\:scale-\[0\.99\]:active { transform: scale(0.99); }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .animate-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    @media (min-width: 640px) {
+      .sm\:items-center { align-items: center; }
     }
   </style>
 </head>
@@ -626,6 +888,7 @@
     const STORAGE_DESTINATIONS = 'uber_macias_destinos_v6';
     const STORAGE_CONFIG = 'uber_macias_config_v6';
     const STORAGE_ROLE = 'uber_macias_role_v3';
+    const STORAGE_PENDING_SYNC = 'uber_macias_pending_sync_v1';
     const IDB_NAME = 'UberMaciasPersistentDB';
     const IDB_STORE = 'session_store';
 
@@ -1253,6 +1516,7 @@
     let selectedRegisteredPrice = null;
     let editingIndex = null;
     let deferredPrompt = null;
+    let hasPendingCloudSync = localStorage.getItem(STORAGE_PENDING_SYNC) === '1';
 
     const SHIFTS = {
       dia: { name: 'Turno Día', range: '6:00am - 5:59pm', rate: 0, label: '+0%' },
@@ -1261,8 +1525,13 @@
     };
 
     // ==========================================
-    // PERSISTENCIA LOCAL Y NUBE (FIREBASE)
+    // PERSISTENCIA LOCAL Y COLA OFFLINE -> NUBE (FIREBASE)
     // ==========================================
+    function setPendingSyncFlag(flag) {
+      hasPendingCloudSync = Boolean(flag);
+      setPersistentItem(STORAGE_PENDING_SYNC, hasPendingCloudSync ? '1' : '0');
+    }
+
     function loadConfig() {
       try {
         const saved = localStorage.getItem(STORAGE_CONFIG);
@@ -1295,6 +1564,7 @@
         destinations.sort((a, b) => a.name.localeCompare(b.name, 'es'));
         setPersistentItem(STORAGE_DESTINATIONS, JSON.stringify(destinations));
         if (syncToCloud && currentRole === 'admin') {
+          setPendingSyncFlag(true);
           pushDataToFirebase();
         }
       } catch (e) {}
@@ -1305,6 +1575,10 @@
       const savedRole = await getPersistentItem(STORAGE_ROLE);
       if (savedRole && ['cliente', 'invitado', 'admin'].includes(savedRole)) {
         currentRole = savedRole;
+      }
+      const savedPending = await getPersistentItem(STORAGE_PENDING_SYNC);
+      if (savedPending === '1') {
+        hasPendingCloudSync = true;
       }
       const savedConfigRaw = await getPersistentItem(STORAGE_CONFIG);
       if (savedConfigRaw) {
@@ -1334,14 +1608,22 @@
 
     async function pushDataToFirebase() {
       const baseUrl = getCleanFirebaseUrl();
+      const statusEl = document.getElementById('cloudLastSync');
       if (!baseUrl) {
-        document.getElementById('cloudLastSync').textContent = 'Guardado local (falta URL Firebase)';
+        if (statusEl) statusEl.textContent = 'Guardado local (falta URL Firebase)';
         return;
       }
+      appConfig.updatedAt = Date.now();
+      saveLocalConfig();
+      setPendingSyncFlag(true);
+
+      if (!navigator.onLine) {
+        if (statusEl) statusEl.textContent = '📦 Guardado local • Se subirá al volver internet';
+        return;
+      }
+
       try {
-        document.getElementById('cloudLastSync').textContent = 'Subiendo catálogo a la nube...';
-        appConfig.updatedAt = Date.now();
-        saveLocalConfig();
+        if (statusEl) statusEl.textContent = 'Subiendo cambios locales a la nube...';
         const payload = {
           config: appConfig,
           destinations: destinations
@@ -1352,18 +1634,26 @@
           body: JSON.stringify(payload)
         });
         if (res.ok) {
-          document.getElementById('cloudLastSync').textContent = `✓ ${destinations.length} destinos sincronizados`;
+          setPendingSyncFlag(false);
+          if (statusEl) statusEl.textContent = `✓ ${destinations.length} destinos sincronizados`;
         } else {
-          document.getElementById('cloudLastSync').textContent = 'Error al subir a Firebase';
+          if (statusEl) statusEl.textContent = '📦 Guardado local (reintentará subir al conectar)';
         }
       } catch (e) {
-        document.getElementById('cloudLastSync').textContent = 'Sin conexión (se guardó local)';
+        if (statusEl) statusEl.textContent = '📦 Guardado local • Se subirá al volver internet';
       }
     }
 
     async function pullDataFromFirebase() {
       const baseUrl = getCleanFirebaseUrl();
       if (!baseUrl || !navigator.onLine) return;
+
+      // Si hay cambios locales hechos sin internet, súbelos primero antes de descargar
+      if (hasPendingCloudSync && currentRole === 'admin') {
+        await pushDataToFirebase();
+        return;
+      }
+
       try {
         const res = await fetch(`${baseUrl}/uber_macias_tarifas.json?t=${Date.now()}`);
         if (!res.ok) return;
@@ -1374,6 +1664,15 @@
           appConfig = { ...appConfig, ...data.config };
           saveLocalConfig();
         }
+        if (Array.isArray(data.destinations) && data.destinations.length >= DEFAULT_DESTINATIONS.length) {
+          destinations = data.destinations;
+          setPersistentItem(STORAGE_DESTINATIONS, JSON.stringify(destinations));
+        }
+        applyRoleUI();
+        renderPresetChips(document.getElementById('destSearch').value);
+        calculate();
+      } catch (e) {}
+    }
         if (Array.isArray(data.destinations) && data.destinations.length >= DEFAULT_DESTINATIONS.length) {
           destinations = data.destinations;
           setPersistentItem(STORAGE_DESTINATIONS, JSON.stringify(destinations));
@@ -1498,6 +1797,7 @@
       appConfig.adminPin = document.getElementById('cfgAdminPin').value.trim() || '1989';
 
       saveLocalConfig();
+      setPendingSyncFlag(true);
       pushDataToFirebase();
       closeCloudSettingsModal();
       applyRoleUI();
@@ -2248,10 +2548,75 @@ _Quedamos a sus órdenes • Tel. 667 233 7885_`;
       deferredPrompt = null;
     }
 
-    if ('serviceWorker' in navigator) {
+    // Manifiesto PWA autocontenido (no requiere archivo manifest.json externo)
+    (function setupInlineManifest() {
+      try {
+        const manifestData = {
+          name: "Uber Macías - Cotizador",
+          short_name: "Uber Macías",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#050d21",
+          theme_color: "#050d21",
+          icons: [
+            {
+              src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23050d21'/%3E%3Ccircle cx='256' cy='256' r='200' fill='%2300aeef' fill-opacity='0.16'/%3E%3Ctext x='256' y='245' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-weight='900' font-style='italic' font-size='115'%3EUber%3C/text%3E%3Ctext x='256' y='355' text-anchor='middle' fill='%2300aeef' font-family='sans-serif' font-weight='900' font-style='italic' font-size='112'%3EMacías%3C/text%3E%3C/svg%3E",
+              sizes: "512x512",
+              type: "image/svg+xml",
+              purpose: "any maskable"
+            }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('dynamicManifestLink');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
+      } catch (e) {}
+    })();
+
+    // Service Worker con respaldo local automático (cachea la página en el teléfono para abrir sin internet)
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        const swCode = `
+          const CACHE_NAME = 'uber-macias-offline-v6';
+          self.addEventListener('install', (event) => {
+            self.skipWaiting();
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']).catch(() => {}))
+            );
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(
+              caches.keys().then((keys) =>
+                Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+              ).then(() => self.clients.claim())
+            );
+          });
+          self.addEventListener('fetch', (event) => {
+            if (event.request.method !== 'GET') return;
+            const url = new URL(event.request.url);
+            if (url.hostname.includes('firebaseio.com')) return;
+            event.respondWith(
+              fetch(event.request)
+                .then((res) => {
+                  const copy = res.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+                  return res;
+                })
+                .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./')))
+            );
+          });
+        `;
+        try {
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+          });
+        } catch (e) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
       });
+    });
     }
 
     // Inicialización con restauración persistente
